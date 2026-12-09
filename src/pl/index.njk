@@ -2,11 +2,24 @@
 layout: base.pl.njk
 ---
 {% import "icons.njk" as icons %}
-<!-- HERO — one rounded media frame, headline bottom-left, one call to action.
+<!-- HERO — rounded frame with a slideshow (CMS "Hero — slideshow", or the homepage case-study covers), headline bottom-left, "Now showing" card + controls bottom-right.
      Media comes from the CMS "Hero background" (video, image, animation or
      Spline); with none set, a soft dark gradient fills the frame. -->
 <section class="hero hero--frame" data-theme="light" id="s1">
   <div class="hero-frame" data-hero-frame>
+    {% set heroSlides = sitePl.heroSlides if (sitePl.heroSlides and sitePl.heroSlides.length) else (caseStudiesPl | heroSlidesFromCases(6, "/pl")) %}
+    {% if heroSlides.length %}
+    <div class="hero-media" data-hero-media>
+      <div class="hero-slides" id="heroSlides" data-slider aria-roledescription="carousel" aria-label="Wybrane prace">
+        {% for sl in heroSlides %}
+        <div class="hero-slide{% if loop.first %} is-active{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} z {{ loop.length }}" data-slide data-title="{{ sl.title }}" data-cat="{{ sl.cat }}" data-href="{{ sl.href }}" data-thumb="{{ sl.image }}"{% if not loop.first %} aria-hidden="true"{% endif %}>
+          {% if sl.video %}<video muted loop playsinline preload="{{ 'auto' if loop.first else 'none' }}" poster="{{ sl.image }}" src="{{ sl.video }}" data-slide-video{% if sl.position %} style="object-position:{{ sl.position }}"{% endif %} aria-label="{{ sl.alt }}"></video>
+          {% else %}<img src="{{ sl.image }}" alt="{{ sl.alt }}"{% if sl.position %} style="object-position:{{ sl.position }}"{% endif %} {% if loop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
     <div class="hero-media" data-hero-media>
       {% if sitePl.heroBackgroundAttachment and sitePl.heroBackgroundAttachment.mimeType == 'video/mp4' %}
       <video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" src="{{ sitePl.heroBackgroundAttachment.src }}"></video>
@@ -20,6 +33,7 @@ layout: base.pl.njk
       <div class="hero-fallback" aria-hidden="true"><span></span><span></span></div>
       {% endif %}
     </div>
+    {% endif %}
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-layout">
       <h1 class="hero-heading">
@@ -29,6 +43,27 @@ layout: base.pl.njk
       </h1>
       <a href="#portfolio" class="hero-cta"><span class="btn-label">Zobacz moje prace</span><span class="hero-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
     </div>
+    {% if heroSlides.length %}
+    <div class="hero-aside">
+      <a class="hero-card" data-hero-card href="{{ heroSlides[0].href or '#' }}">
+        <span class="hero-card-thumb"><img data-card-thumb src="{{ heroSlides[0].image }}" alt="" loading="lazy"></span>
+        <span class="hero-card-body"><span class="hero-card-kicker">Teraz</span><strong data-card-title>{{ heroSlides[0].title }}</strong><span class="hero-card-cat" data-card-cat>{{ heroSlides[0].cat }}</span></span>
+        <span class="hero-card-arrow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
+      {% if heroSlides.length > 1 %}
+      <div class="hero-controls" data-slider-controls>
+        <span class="hero-count" aria-hidden="true"><span data-slide-current>01</span><span class="hero-count-sep">/</span><span data-slide-total>{% if heroSlides.length < 10 %}0{% endif %}{{ heroSlides.length }}</span></span>
+        <span class="hero-progress" aria-hidden="true" data-slide-progress>{% for sl in heroSlides %}<span><i></i></span>{% endfor %}</span>
+        <span class="hero-buttons">
+          <button class="hero-btn" type="button" data-slide-prev aria-controls="heroSlides" aria-label="Poprzedni slajd"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="hero-btn" type="button" data-slide-toggle aria-controls="heroSlides" aria-label="Zatrzymaj pokaz" data-label-pause="Zatrzymaj pokaz" data-label-play="Odtwórz pokaz"><svg class="ic-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+          <button class="hero-btn" type="button" data-slide-next aria-controls="heroSlides" aria-label="Następny slajd"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </span>
+        <span class="sr-only" aria-live="polite" data-slide-status></span>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </section>
 
@@ -184,26 +219,26 @@ layout: base.pl.njk
   </div>
   <div class="case-marquee" id="caseMarquee">
     <div class="case-track">
-      {% for cs in caseStudiesPl %}
-      <a class="case-card" href="/pl/portfolio/{{ cs.slug }}/">
-        {% if cs.coverImage %}<img class="case-thumb" {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}
+      {% for cs in caseStudiesPl %}{% if cs.showOnHome != false %}
+      <a class="case-card" data-project href="/pl/portfolio/{{ cs.slug }}/">
+        <span class="card-media" data-media>{% if cs.coverImage %}<img class="case-thumb" {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}</span>
         <div class="case-body">
           <span class="case-tag">{{ cs.tag }}</span>
           <h3>{{ cs.title }}</h3>
           <span class="date">{{ cs.date }}</span>
         </div>
       </a>
-      {% endfor %}
-      {% for cs in caseStudiesPl %}
-      <a class="case-card" href="/pl/portfolio/{{ cs.slug }}/" aria-hidden="true" tabindex="-1">
-        {% if cs.coverImage %}<img class="case-thumb" {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}
+      {% endif %}{% endfor %}
+      {% for cs in caseStudiesPl %}{% if cs.showOnHome != false %}
+      <a class="case-card" data-project href="/pl/portfolio/{{ cs.slug }}/" aria-hidden="true" tabindex="-1">
+        <span class="card-media" data-media>{% if cs.coverImage %}<img class="case-thumb" {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}</span>
         <div class="case-body">
           <span class="case-tag">{{ cs.tag }}</span>
           <h3>{{ cs.title }}</h3>
           <span class="date">{{ cs.date }}</span>
         </div>
       </a>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </div>
   </div>
 </section>
@@ -218,19 +253,16 @@ layout: base.pl.njk
     <div class="kicker">{{ sitePl.productsKicker or "PRODUKTY" }}</div>
     <h2 class="big split-title">{{ sitePl.productsHeading or "Produkty, które wdrożyłem" }}</h2>
     <p class="lede reveal">{{ sitePl.productsIntro or "Produkty, które projektuję i buduję od A do Z — marka, UX, front end, back end i wdrożenie. Każdy z nich jest realnym rozwiązaniem realnego problemu." }} <a href="/pl/products/" class="text-link">{{ sitePl.productsLinkLabel or "Zobacz wszystkie produkty" }} <span class="btn-icon">{{ icons.up_right() | safe }}</span></a></p>
-    <div class="prod-grid home">
+    <div class="projects projects--home">
       {% for p in productsPl %}
-      <a class="prod-card reveal" href="/pl/products/{{ p.slug }}/">
-        {% if p.coverImage %}<img class="prod-thumb" {% if p.coverPosition %}style="object-position:{{ p.coverPosition }}" {% endif %}src="{{ p.coverImage }}" alt="{{ p.name }}" loading="lazy">{% else %}<div class="prod-thumb"></div>{% endif %}
-        <div class="prod-head">
-          <h3>{{ p.name }}</h3>
-          <span class="status {{ 'soon' if p.status == 'coming-soon' else '' }}">{{ 'WKRÓTCE' if p.status == 'coming-soon' else 'DOSTĘPNY' }}</span>
-        </div>
-        <p>{{ p.description }}</p>
-        <div class="prod-foot">
-          <span class="cat">{{ p.category }}</span>
-          <span class="view-link">Zobacz produkt <span class="btn-icon">{{ icons.up_right() | safe }}</span></span>
-        </div>
+      <a class="project" href="/pl/products/{{ p.slug }}/" data-project>
+        <span class="project-media" data-media>{% if p.coverImage %}<img src="{{ p.coverImage }}" {% if p.coverPosition %}style="object-position:{{ p.coverPosition }}" {% endif %}alt="{{ p.name }}" loading="lazy">{% endif %}</span>
+        <span class="project-meta">
+          <h3 class="project-title">{{ p.name }}</h3>
+          <span class="project-cat">{{ p.category }}<span class="project-status{{ ' soon' if p.status == 'coming-soon' else '' }}">{{ 'WKRÓTCE' if p.status == 'coming-soon' else 'LIVE' }}</span></span>
+          {% if p.description %}<span class="project-desc">{{ p.description }}</span>{% endif %}
+          <span class="project-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </span>
       </a>
       {% endfor %}
     </div>

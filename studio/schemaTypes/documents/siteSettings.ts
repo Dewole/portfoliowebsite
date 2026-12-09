@@ -120,6 +120,26 @@ export default defineType({
     defineField({ name: "heroEyebrow", title: "Hero — eyebrow label", type: "localeString", group: "hero" }),
     defineField({ name: "heroTitle", title: "Hero — headline (first line)", description: "Short and plain, e.g. \"Build things people\". Shown bottom-left of the hero frame.", type: "localeString", group: "hero" }),
     defineField({ name: "heroSubtitle", title: "Hero — script line (second line)", description: "Finishes the headline in the handwritten font, e.g. \"love to use.\"", type: "localeString", group: "hero" }),
+    defineField({
+      name: "heroSlides",
+      title: "Hero — slideshow",
+      description: "Slides shown in the big hero frame (autoplay, with a \"Now showing\" card and controls). 📐 Images: landscape, 2400 × 1350 px (16:9), jpg/webp under ~600 KB — set the hotspot on the important part. Optional MP4 video (same size, muted loop, under ~8 MB) plays instead of the image. Leave empty to show your homepage case-study covers automatically.",
+      type: "array",
+      group: "hero",
+      of: [{
+        type: "object",
+        name: "heroSlide",
+        fields: [
+          { name: "image", title: "Image (also the video poster)", type: "image", options: { hotspot: true }, validation: (Rule: any) => Rule.required() },
+          { name: "video", title: "Video (optional, .mp4)", type: "file", options: { accept: "video/mp4" } },
+          { name: "title", title: "Title (shown in the \"Now showing\" card)", type: "localeString" },
+          { name: "category", title: "Category (e.g. Brand identity)", type: "localeString" },
+          { name: "alt", title: "Image description (for screen readers)", type: "localeString" },
+          { name: "link", title: "Link (e.g. /portfolio/kaprex/ or a full URL)", type: "string" },
+        ],
+        preview: { select: { title: "title.en", subtitle: "category.en", media: "image" } },
+      }],
+    }),
     defineField({ name: "heroHandwriteText", title: "Hero — handwritten name", type: "string", group: "hero" }),
     defineField({
       name: "heroBackgroundImage",

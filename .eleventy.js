@@ -45,6 +45,15 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("sectionIsDark", (section) => /color:#fff/.test(eleventyConfig.getFilter("sectionBg")(section)));
 
   // "+48 660 853 823" -> "tel:+48660853823" so tapping a phone number opens the dialer.
+  // Hero slideshow fallback: when no slides are set in the CMS, use the
+  // homepage case studies' covers (title, tag, link to the case study).
+  eleventyConfig.addFilter("heroSlidesFromCases", (list, n, prefix) => {
+    return (Array.isArray(list) ? list : [])
+      .filter((cs) => cs && cs.coverImage && cs.showOnHome !== false)
+      .slice(0, n || 6)
+      .map((cs) => ({ image: cs.coverImage, video: "", position: cs.coverPosition || "", title: cs.title, cat: cs.tag || cs.category || "", alt: cs.title, href: `${prefix || ""}/portfolio/${cs.slug}/` }));
+  });
+
   eleventyConfig.addFilter("telHref", (phone) => {
     const cleaned = String(phone || "").replace(/[^\d+]/g, "");
     return cleaned ? `tel:${cleaned}` : "#";

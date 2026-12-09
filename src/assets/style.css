@@ -1959,20 +1959,13 @@ html.show-intro .intro{position:fixed;inset:0;z-index:3000;display:block;color:#
   animation:intro-failsafe 0s 6s forwards}
 html.intro-done .intro{display:none}
 @keyframes intro-failsafe{to{visibility:hidden;opacity:0}}
-.intro-cols{position:absolute;inset:0;display:flex}
-.intro-cols span{flex:1 1 0;margin-right:-1px;background:var(--dark,#0a0b10)}
-.intro-inner{position:absolute;inset:0;display:grid;place-items:center}
+html.show-intro .intro{background:var(--dark,#0a0b10)}
+html.show-intro .intro.has-tiles{background:none}
+.intro-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr)}
+.intro-tiles span{background:var(--dark,#0a0b10);margin:-.5px}
+.intro-inner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .intro-logo{width:clamp(110px,13vw,190px);height:auto;overflow:visible}
 .intro-logo .il{fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:.4;stroke-linejoin:round}
-.intro-foot{position:absolute;left:max(24px,calc((100vw - var(--maxw)) / 2 + 32px));right:max(24px,calc((100vw - var(--maxw)) / 2 + 32px));
-  bottom:clamp(28px,4vw,56px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.intro-label{font-size:13px;font-weight:650;line-height:1.45;letter-spacing:.01em}
-.intro-label span{opacity:.62;font-weight:500}
-.intro-count{font-family:var(--font-display);font-size:clamp(56px,10vw,144px);font-weight:800;line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.intro-count sup{font-size:.3em;vertical-align:top;margin-left:.08em;letter-spacing:0;
-  background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.intro-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}
-.intro-bar span{display:block;height:100%;background:var(--accent-grad);transform:scaleX(0);transform-origin:left center}
 @media (prefers-reduced-motion:reduce){html.show-intro .intro{display:none}html.show-intro{overflow:auto}}
 
 /* =====================================================================
@@ -2073,3 +2066,138 @@ html[data-page-theme="accent"]{--bg:#d6e6ff;--bg-card:#e8f1ff;--line:rgba(18,20,
 .hero.hero--frame .hero-title{text-transform:none;font-weight:700;font-size:clamp(30px,3.6vw,58px);line-height:1.02;letter-spacing:-.03em}
 .hero.hero--frame .sub{font-size:clamp(84px,11.5vw,190px);line-height:.95;margin:-.12em 0 -.06em -.03em}
 @media (max-width:700px){.hero.hero--frame .hero-title{font-size:clamp(28px,8vw,40px)}.hero.hero--frame .sub{font-size:clamp(68px,20vw,100px);line-height:1}}
+
+/* =====================================================================
+   MOBILE MENU (≤900px) — full-screen dark takeover. The panel opens from
+   the top (clip reveal), the big links rise in one after another, the
+   footer links fade up; the hamburger stays on top and morphs into an ×.
+   ===================================================================== */
+@media (max-width:900px){
+  .side-menu{
+    inset:0;width:auto;height:100dvh;transform:none;box-shadow:none;
+    padding:calc(var(--nav-h,64px) + 40px) 24px calc(28px + env(safe-area-inset-bottom,0px));
+    visibility:hidden;clip-path:inset(0 0 100% 0);z-index:1250;
+    transition:clip-path .7s cubic-bezier(.87,0,.13,1),visibility 0s linear .7s;
+  }
+  .side-menu.open{visibility:visible;clip-path:inset(0 0 0 0);box-shadow:none;transform:none;
+    transition:clip-path .7s cubic-bezier(.87,0,.13,1),visibility 0s}
+  .side-menu-overlay{display:none}
+  .side-menu-top{display:none}
+  .side-menu-links a{font-family:var(--font-display);font-size:clamp(38px,11vw,72px);font-weight:700;letter-spacing:-.035em;line-height:1.05;
+    padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12);align-items:baseline}
+  .side-menu-links a:hover{padding-left:0}
+  .side-menu-links a, .side-menu-foot{opacity:0;translate:0 40%}
+  .side-menu.open .side-menu-links a{opacity:1;translate:0 0;transition:opacity .8s cubic-bezier(.16,1,.3,1),translate .8s cubic-bezier(.16,1,.3,1),color .25s ease}
+  .side-menu.open .side-menu-links a:nth-child(1){transition-delay:.2s}
+  .side-menu.open .side-menu-links a:nth-child(2){transition-delay:.26s}
+  .side-menu.open .side-menu-links a:nth-child(3){transition-delay:.32s}
+  .side-menu.open .side-menu-links a:nth-child(4){transition-delay:.38s}
+  .side-menu.open .side-menu-links a:nth-child(5){transition-delay:.44s}
+  .side-menu.open .side-menu-foot{opacity:1;translate:0 0;transition:opacity .6s ease .5s,translate .6s cubic-bezier(.16,1,.3,1) .5s}
+  /* the header (with the hamburger → ×) stays above the open menu, in dark glass */
+  body.menu-open header.nav{z-index:1300}
+  body.menu-open header.nav, body.menu-open header.nav.nav-light{
+    color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(12,14,20,.72);
+    border-color:rgba(255,255,255,.18)}
+  body.menu-open header.nav .brand-text b, body.menu-open header.nav .brand-text span{color:#fff}
+  body.menu-open header.nav select, body.menu-open header.nav .menu-btn{color:#fff;border-color:rgba(255,255,255,.35)}
+  body.menu-open header.nav .burger i{background:#fff}
+  body.menu-open{overflow:hidden}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  .side-menu,.side-menu.open,.side-menu .side-menu-links a,.side-menu .side-menu-foot{transition:none!important;translate:none;opacity:1}
+}
+
+/* =====================================================================
+   PROJECT CARDS (Tunchiii-style) — products on the homepage and the
+   Products page: two big cards per row, 808:632 media, title + category
+   + arrow underneath. Media reveal on scroll is in main.js.
+   ===================================================================== */
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,2.4vw,32px);row-gap:clamp(40px,4vw,72px);margin-top:var(--sp-content)}
+@media (max-width:700px){.projects{grid-template-columns:1fr}}
+.project{position:relative;display:block;color:inherit;text-decoration:none}
+.project.hide{display:none}
+.project-media{position:relative;display:block;aspect-ratio:808/632;overflow:hidden;border-radius:var(--radius);background:var(--bg-card,#13151b)}
+.project-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.project:hover .project-media img{transform:scale(1.045)}
+.project-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:6px;align-items:start;padding-top:16px}
+.project-title{grid-column:1;margin:0;font-family:var(--font-display);font-size:clamp(19px,1.6vw,24px);line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.project-cat{grid-column:1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.project-status{font-size:10px;letter-spacing:.1em;padding:4px 8px;border-radius:999px;background:rgba(10,160,100,.14);color:#0a8a58}
+html[data-page-theme="dark"] .project-status{color:#5ee6a8;background:rgba(94,230,168,.12)}
+.project-status.soon{background:rgba(255,170,0,.14);color:#a66a00}
+.project-desc{grid-column:1;font-size:15px;line-height:1.55;color:var(--ink-soft);max-width:52ch}
+.project-arrow{grid-column:2;grid-row:1 / span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);transition:background .3s ease,color .3s ease,border-color .3s ease,transform .4s var(--ease-out,ease)}
+.project:hover .project-arrow{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:rotate(45deg)}
+.project:focus-visible{outline:2px solid var(--focus,#1f55e0);outline-offset:6px;border-radius:var(--radius)}
+
+/* Case cards: the thumbnail now sits in a clipping frame so the reveal
+   and parallax happen inside the rounded box */
+.card-media{position:relative;display:block;overflow:hidden;border-radius:var(--radius);aspect-ratio:3/2;background:var(--dark-card)}
+.card-media > .case-thumb{position:absolute;inset:0;width:100%;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important}
+
+/* Reveal on scroll (motion only): frame opens out of an inset, the image
+   settles from a zoom, the text underneath follows */
+html.motion [data-project] [data-media]{clip-path:inset(14% 8% 14% 8% round var(--radius));
+  transition:clip-path 1.5s cubic-bezier(.87,0,.13,1)}
+html.motion [data-project] [data-media] img{scale:1.42;transition:scale 1.8s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+html.motion [data-project] .project-meta,html.motion [data-project] .case-body{opacity:0;translate:0 18px;
+  transition:opacity .8s cubic-bezier(.22,1,.36,1) .45s,translate .8s cubic-bezier(.22,1,.36,1) .45s}
+html.motion [data-project].is-revealed [data-media]{clip-path:inset(0 0 0 0 round var(--radius))}
+html.motion [data-project].is-revealed [data-media] img{scale:1.14}
+html.motion [data-project].is-revealed .project-meta,html.motion [data-project].is-revealed .case-body{opacity:1;translate:0 0}
+html.motion [data-project].is-settled [data-media]{clip-path:none}
+
+/* =====================================================================
+   HERO SLIDESHOW — slides wipe in from the side (clip), the incoming image
+   settles from a zoom while the outgoing one drifts; "Now showing" card,
+   counter, segmented progress and prev / pause / next bottom-right.
+   ===================================================================== */
+.hero-slides{position:absolute;inset:0}
+.hero-slide{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.hero-slide.is-active{visibility:visible}
+.hero-slide > img,.hero-slide > video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero-aside{position:absolute;z-index:3;right:clamp(24px,4vw,64px);bottom:clamp(24px,4vw,64px);display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.hero-card{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:18px;color:#fff;text-decoration:none;
+  background:rgba(12,14,20,.42);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  max-width:340px;transition:background .3s ease,transform .3s var(--ease-out,ease)}
+.hero-card:hover{background:rgba(12,14,20,.6);transform:translateY(-2px)}
+.hero-card.is-static{pointer-events:none}
+.hero-card.is-static .hero-card-arrow{display:none}
+.hero-card-thumb{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;background:#13151b}
+.hero-card-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-card-body{display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
+.hero-card-kicker{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.hero-card-body strong{font-size:14px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.hero-card-cat{font-size:12px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.hero-card-arrow{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);flex:none;transition:transform .35s var(--ease-out,ease)}
+.hero-card:hover .hero-card-arrow{transform:rotate(45deg)}
+.hero-controls{display:flex;align-items:center;gap:16px;color:#fff}
+.hero-count{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.hero-count-sep{opacity:.5;margin:0 4px}
+.hero-progress{display:flex;gap:6px;width:clamp(120px,14vw,200px)}
+.hero-progress > span{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.hero-progress > span i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left center}
+.hero-progress > span.is-done i{transform:scaleX(1)}
+.hero-buttons{display:flex;gap:8px}
+.hero-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;
+  background:rgba(12,14,20,.35);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  transition:background .25s ease,border-color .25s ease,transform .25s ease}
+.hero-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5)}
+.hero-btn:active{transform:scale(.94)}
+.hero-btn:focus-visible,.hero-card:focus-visible{outline:2px solid #8fbaff;outline-offset:3px}
+.hero-btn .ic-play{display:none}
+.hero-btn.is-paused .ic-play{display:block}
+.hero-btn.is-paused .ic-pause{display:none}
+/* leave room on the left so headline and aside don't collide */
+.hero--frame .hero-layout{right:auto;max-width:min(760px,60%)}
+@media (max-width:900px){
+  .hero--frame .hero-layout{max-width:none;right:0;padding-bottom:96px}
+  .hero-aside{left:clamp(24px,4vw,64px);right:clamp(24px,4vw,64px);align-items:stretch}
+  .hero-card{display:none}
+  .hero-controls{justify-content:space-between}
+  .hero-progress{flex:1;width:auto}
+}
+html.motion .hero--frame .hero-aside{opacity:0;translate:0 16px}
+html.motion .hero--frame.is-in .hero-aside{opacity:1;translate:0 0;transition:opacity .8s cubic-bezier(.22,1,.36,1) 1.15s,translate .8s cubic-bezier(.22,1,.36,1) 1.15s}

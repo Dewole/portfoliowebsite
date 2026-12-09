@@ -23,6 +23,13 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: "showOnHome",
+      title: "Show on the homepage",
+      description: "On: this case study appears in the homepage Portfolio row. Off: it's only on the Portfolio page. (All case studies always appear on the Portfolio page.)",
+      type: "boolean",
+      initialValue: true,
+    }),
+    defineField({
       name: "slug",
       title: "Slug (URL — /portfolio/<slug>/)",
       type: "slug",

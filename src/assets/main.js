@@ -329,13 +329,17 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     sideMenu.classList.add('open'); menuOverlay.classList.add('open');
     menuBtn.classList.add('is-open'); document.body.classList.add('menu-open');
     menuBtn.setAttribute('aria-expanded','true');
-    setTimeout(()=>menuClose.focus(), 30);
+    menuBtn.setAttribute('aria-label', document.documentElement.lang === 'pl' ? 'Zamknij menu' : 'Close menu');
+    // on phones the close button is the morphing hamburger in the header
+    const firstLink = sideMenu.querySelector('.side-menu-links a');
+    setTimeout(()=>(menuClose.offsetParent ? menuClose : (firstLink || menuBtn)).focus({preventScroll:true}), 30);
   }
   function closeSideMenu(){
     const wasOpen = sideMenu.classList.contains('open');
     sideMenu.classList.remove('open'); menuOverlay.classList.remove('open');
     menuBtn.classList.remove('is-open'); document.body.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded','false');
+    menuBtn.setAttribute('aria-label', document.documentElement.lang === 'pl' ? 'Otwórz menu' : 'Open menu');
     sideMenu.setAttribute('inert','');
     if(wasOpen) menuBtn.focus();
   }
@@ -343,6 +347,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
   sideMenu.addEventListener('keydown', (e)=>{
     if(e.key !== 'Tab') return;
     const f = Array.from(sideMenu.querySelectorAll('a[href], button:not([disabled]), select, input, [tabindex]:not([tabindex="-1"])')).filter(el=>el.offsetParent !== null);
+    if(!menuClose.offsetParent) f.unshift(menuBtn);
     if(!f.length) return;
     const first = f[0], last = f[f.length-1];
     if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
@@ -415,13 +420,54 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     setTimeout(()=>{ if(!hero.classList.contains('is-in')) go(); }, 6000);
   })();
 
+  // ---- PROJECT CARDS — Tunchiii-style entrance: as a card scrolls in, its
+  // image frame opens out of an inset, the image settles from a zoom
+  // (1.42 → 1.14), the title/category follow; afterwards the image drifts
+  // gently with scroll (parallax inside the frame). Portfolio + Products
+  // (homepage sections and listing pages). ----
+  (function(){
+    const cards = Array.from(document.querySelectorAll('[data-project]'));
+    if(!cards.length) return;
+    const motion = document.documentElement.classList.contains('motion') && !reduceMotion;
+    if(!motion || !('IntersectionObserver' in window)){ cards.forEach(c=>c.classList.add('is-revealed','is-settled')); return; }
+    const io = new IntersectionObserver((entries)=>{
+      let n = 0;
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+        const c = e.target; io.unobserve(c);
+        const delay = Math.min(n++, 3) * 90;   // cards entering together stagger slightly
+        setTimeout(()=>{
+          c.classList.add('is-revealed');
+          setTimeout(()=>c.classList.add('is-settled'), 1600);
+        }, delay);
+      });
+    }, { rootMargin: '0px 0px -14% 0px' });
+    cards.forEach(c=>io.observe(c));
+
+    // parallax: image moves -5% → +5% while its frame crosses the screen
+    const imgs = cards.map(c=>{ const m = c.querySelector('[data-media]'); return m && { m, img: m.querySelector('img') }; }).filter(x=>x && x.img);
+    let t = false;
+    function upd(){
+      t = false;
+      const vh = window.innerHeight;
+      imgs.forEach(({m, img})=>{
+        const r = m.getBoundingClientRect();
+        if(r.bottom < -100 || r.top > vh + 100) return;
+        const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+        img.style.translate = '0 ' + ((p - .5) * 10).toFixed(2) + '%';
+      });
+    }
+    window.addEventListener('scroll', ()=>{ if(!t){ t = true; requestAnimationFrame(upd); } }, { passive:true });
+    window.addEventListener('resize', upd);
+    upd();
+  })();
+
   // ---- MEDIA REVEALS — project images open out of an inset as they scroll
   // in (clip + settle from a slight zoom), then the case-study cover drifts
   // gently with scroll. Listing grids, case-study cover and section media.
   (function(){
     if(reduceMotion || !document.documentElement.classList.contains('motion')) return;
     const sel = [
-      '#portfolioGrid .case-thumb', '#productsGrid .prod-thumb',
       '.cs-hero-img',
       '.cs-section .cs-grid-item > .cs-media-img',
       '.cs-section .cs-grid-item > .cs-media-video-wrap',
@@ -486,6 +532,143 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     window.addEventListener('scroll', ()=>{ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
     window.addEventListener('resize', update);
     update();
+  })();
+
+  // ---- HERO SLIDESHOW — autoplay (6.5s per slide, segmented progress),
+  // side wipe between slides, "Now showing" card, prev / pause / next,
+  // swipe on touch, arrow keys, pauses when hovered, off-screen or in a
+  // background tab. Reduced motion: no autoplay, instant changes. ----
+  (function(){
+    const region = document.querySelector('[data-slider]');
+    if(!region) return;
+    const slides = Array.from(region.querySelectorAll('[data-slide]'));
+    const hero = region.closest('.hero');
+    const card = hero.querySelector('[data-hero-card]');
+    const cardTitle = hero.querySelector('[data-card-title]');
+    const cardCat = hero.querySelector('[data-card-cat]');
+    const cardThumb = hero.querySelector('[data-card-thumb]');
+    const cur = hero.querySelector('[data-slide-current]');
+    const segs = Array.from(hero.querySelectorAll('[data-slide-progress] > span'));
+    const prevBtn = hero.querySelector('[data-slide-prev]');
+    const nextBtn = hero.querySelector('[data-slide-next]');
+    const toggle = hero.querySelector('[data-slide-toggle]');
+    const status = hero.querySelector('[data-slide-status]');
+    const controls = hero.querySelector('[data-slider-controls]');
+    const DURATION = 6500;
+    const OUT = 'cubic-bezier(.16,1,.3,1)', INOUT = 'cubic-bezier(.87,0,.13,1)';
+    const animated = !reduceMotion && !!Element.prototype.animate;
+    let index = 0, busy = false, userPaused = !animated, hoverPaused = false, offscreen = false, started = false;
+    let timer = null, running = [];
+    const pad = n => (n < 10 ? '0' : '') + n;
+    const media = sl => sl.querySelector('img, video');
+
+    function setCard(sl){
+      if(!card) return;
+      if(cardTitle) cardTitle.textContent = sl.dataset.title || '';
+      if(cardCat) cardCat.textContent = sl.dataset.cat || '';
+      if(cardThumb && sl.dataset.thumb) cardThumb.src = sl.dataset.thumb;
+      const href = sl.dataset.href;
+      if(href){ card.href = href; card.classList.remove('is-static'); card.removeAttribute('tabindex'); }
+      else { card.removeAttribute('href'); card.classList.add('is-static'); }
+    }
+    function syncVideos(){
+      slides.forEach((sl, i)=>{
+        const v = sl.querySelector('[data-slide-video]');
+        if(!v) return;
+        if(i === index && !reduceMotion && !offscreen){ if(v.preload === 'none') v.preload = 'auto'; const p = v.play(); if(p && p.catch) p.catch(()=>{}); }
+        else v.pause();
+      });
+    }
+    function paintProgress(){
+      segs.forEach((sg, i)=>{
+        sg.classList.toggle('is-done', i < index);
+        const bar = sg.firstChild;
+        if(bar && bar._anim){ bar._anim.cancel(); bar._anim = null; }
+        if(bar) bar.style.transform = i < index ? 'scaleX(1)' : 'scaleX(0)';
+      });
+    }
+    function paused(){ return userPaused || hoverPaused || offscreen || document.hidden || !started; }
+    function startTimer(){
+      stopTimer();
+      if(!animated || !segs.length) return;
+      const bar = segs[index].firstChild;
+      timer = bar.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration: DURATION, easing:'linear', fill:'forwards' });
+      bar._anim = timer;
+      timer.onfinish = ()=>go(index + 1, 1);
+      if(paused()) timer.pause();
+    }
+    function stopTimer(){ if(timer){ timer.onfinish = null; timer.cancel(); timer = null; } }
+    function syncTimer(){ if(!timer) return; paused() ? timer.pause() : timer.play(); }
+
+    function go(next, dir){
+      if(busy) running.forEach(a=>a.finish());
+      next = (next + slides.length) % slides.length;
+      if(next === index) return;
+      const from = slides[index], to = slides[next];
+      index = next;
+      if(cur) cur.textContent = pad(index + 1);
+      stopTimer(); paintProgress(); setCard(to);
+      to.removeAttribute('aria-hidden'); from.setAttribute('aria-hidden', 'true');
+      if(status && (userPaused || !animated)) status.textContent = (index + 1) + ' / ' + slides.length + ': ' + (to.dataset.title || '');
+      syncVideos();
+      if(!animated){ from.classList.remove('is-active'); to.classList.add('is-active'); return; }
+      busy = true;
+      to.style.visibility = 'visible'; to.style.zIndex = 2; from.style.zIndex = 1;
+      const tm = media(to), fm = media(from);
+      running = [
+        to.animate([{ clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1100, easing: INOUT }),
+        tm ? tm.animate([{ transform: `scale(1.25) translateX(${dir > 0 ? 8 : -8}%)` }, { transform: 'none' }], { duration: 1600, easing: OUT }) : null,
+        fm ? fm.animate([{ transform: 'none' }, { transform: `scale(1.08) translateX(${dir > 0 ? -6 : 6}%)` }], { duration: 1100, easing: INOUT, fill: 'forwards' }) : null,
+        card ? card.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 600, delay: 350, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }) : null,
+      ].filter(Boolean);
+      running[0].onfinish = ()=>{
+        from.classList.remove('is-active'); to.classList.add('is-active');
+        to.style.visibility = ''; to.style.zIndex = ''; from.style.zIndex = '';
+        running.forEach(a=>{ if(a !== running[0]) a.finish(); });
+        if(fm) fm.getAnimations().forEach(a=>a.cancel());
+        busy = false; running = [];
+        startTimer();
+      };
+    }
+
+    if(slides.length < 2){ syncVideos(); return; }
+    if(prevBtn) prevBtn.addEventListener('click', ()=>go(index - 1, -1));
+    if(nextBtn) nextBtn.addEventListener('click', ()=>go(index + 1, 1));
+    if(toggle){
+      const label = ()=>{ toggle.classList.toggle('is-paused', userPaused); toggle.setAttribute('aria-label', userPaused ? toggle.dataset.labelPlay : toggle.dataset.labelPause); };
+      label();
+      toggle.addEventListener('click', ()=>{
+        userPaused = !userPaused; label();
+        if(!timer && !userPaused) startTimer(); else syncTimer();
+      });
+    }
+    // pause while the visitor is looking at the card / controls
+    [card, controls].forEach(el=>{ if(!el) return;
+      el.addEventListener('mouseenter', ()=>{ hoverPaused = true; syncTimer(); });
+      el.addEventListener('mouseleave', ()=>{ hoverPaused = false; syncTimer(); });
+      el.addEventListener('focusin', ()=>{ hoverPaused = true; syncTimer(); });
+      el.addEventListener('focusout', ()=>{ hoverPaused = false; syncTimer(); });
+    });
+    if(controls) controls.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); go(index - 1, -1); }
+      if(e.key === 'ArrowRight'){ e.preventDefault(); go(index + 1, 1); }
+    });
+    // swipe
+    let sx = null, sy = null;
+    region.parentElement.addEventListener('touchstart', (e)=>{ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+    region.parentElement.addEventListener('touchend', (e)=>{
+      if(sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) go(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+    // only run while the hero is on screen and the tab is visible
+    if('IntersectionObserver' in window){
+      new IntersectionObserver((en)=>{ offscreen = !en[0].isIntersecting; syncTimer(); syncVideos(); }, { threshold: 0.15 }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', syncTimer);
+    // start once the hero entrance has played
+    function begin(){ setTimeout(()=>{ started = true; syncVideos(); startTimer(); }, 1500); }
+    if(window.__heroGo) begin(); else document.addEventListener('hero:go', begin, { once:true });
   })();
 
   // ---- HERO SCROLL PARALLAX — media sinks, headline lifts and fades ----

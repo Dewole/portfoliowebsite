@@ -20,8 +20,8 @@ layout: base.pl.njk
 
     <div class="case-grid wide" id="portfolioGrid">
       {% for cs in caseStudiesPl %}
-      <a class="case-card reveal filter-card" href="/pl/portfolio/{{ cs.slug }}/" data-category="{{ cs.category | default(cs.tag) }}">
-        {% if cs.coverImage %}<img class="case-thumb" {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}
+      <a class="case-card filter-card" data-project href="/pl/portfolio/{{ cs.slug }}/" data-category="{{ cs.category | default(cs.tag) }}">
+        <span class="card-media" data-media>{% if cs.coverImage %}<img class="case-thumb" {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}</span>
         <div class="case-body">
           <span class="case-tag">{{ cs.tag }}</span>
           <h2>{{ cs.title }}</h2>
