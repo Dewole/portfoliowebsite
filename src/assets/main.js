@@ -527,6 +527,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
       if(theme === current) return;
       current = theme;
       root.setAttribute('data-page-theme', theme);
+      document.dispatchEvent(new CustomEvent('theme:change'));
       if(meta && COLORS[theme]) meta.setAttribute('content', COLORS[theme]);
     }
     window.addEventListener('scroll', ()=>{ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
@@ -1557,6 +1558,11 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
       if(nav.contains(el) || el.closest('.scroll-progress,.rail,.to-top,.cursor-dot,.cursor-ring,.side-menu,.side-menu-overlay')) continue;
       let e = el;
       while(e && e !== document.documentElement){
+        // page background follows the scroll theme (and may be mid-fade):
+        // use the theme itself rather than the animating colour
+        if(e === document.body && document.documentElement.dataset.pageTheme){
+          return document.documentElement.dataset.pageTheme === 'dark' ? 0.05 : 0.92;
+        }
         const cs = getComputedStyle(e);
         const c = parse(cs.backgroundColor);
         if(c && c.a > 0.5) return lum(c);
@@ -1568,9 +1574,12 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
       }
       break;
     }
+    const th = document.documentElement.dataset.pageTheme;
+    if(th) return th === 'dark' ? 0.05 : 0.92;
     return lum(parse(getComputedStyle(document.body).backgroundColor) || {r:237,g:240,b:243});
   }
   let ticking = false;
+  document.addEventListener('theme:change', ()=>requestAnimationFrame(()=>update()));
   function update(){
     ticking = false;
     const r = nav.getBoundingClientRect();

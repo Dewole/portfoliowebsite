@@ -2128,9 +2128,9 @@ html[data-page-theme="accent"]{--bg:#d6e6ff;--bg-card:#e8f1ff;--line:rgba(18,20,
 .project-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:6px;align-items:start;padding-top:16px}
 .project-title{grid-column:1;margin:0;font-family:var(--font-display);font-size:clamp(19px,1.6vw,24px);line-height:1.2;font-weight:700;letter-spacing:-.02em}
 .project-cat{grid-column:1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
-.project-status{font-size:10px;letter-spacing:.1em;padding:4px 8px;border-radius:999px;background:rgba(10,160,100,.14);color:#0a8a58}
+.project-status{font-size:10px;letter-spacing:.1em;padding:4px 8px;border-radius:999px;background:rgba(10,160,100,.14);color:#05593a}
 html[data-page-theme="dark"] .project-status{color:#5ee6a8;background:rgba(94,230,168,.12)}
-.project-status.soon{background:rgba(255,170,0,.14);color:#a66a00}
+.project-status.soon{background:rgba(255,170,0,.16);color:#7a4d00}
 .project-desc{grid-column:1;font-size:15px;line-height:1.55;color:var(--ink-soft);max-width:52ch}
 .project-arrow{grid-column:2;grid-row:1 / span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
   border:1px solid var(--line);transition:background .3s ease,color .3s ease,border-color .3s ease,transform .4s var(--ease-out,ease)}
@@ -2261,3 +2261,79 @@ html.motion .hero--frame.is-in .hero-aside{opacity:1;translate:0 0;transition:op
   .hero--frame .hero-shade{background:linear-gradient(0deg,rgba(6,7,11,.88) 0%,rgba(6,7,11,.72) 35%,rgba(6,7,11,.35) 55%,rgba(6,7,11,0) 70%)}
 }
 @media (max-width:900px){.hero--frame:not(:has(.hero-controls)) .hero-layout{padding-bottom:clamp(24px,4vw,64px)}}
+
+/* Hero text: compact stack, and the heading never blocks clicks (the
+   script line's generous swash padding used to sit over the button) */
+.hero--frame .hero-heading{pointer-events:none}
+.hero--frame .hero-layout{gap:clamp(20px,2vw,28px)}
+.hero.hero--frame .hero-title{margin:0}
+.hero.hero--frame .sub{margin:-.28em 0 -.12em -.03em;line-height:1}
+.hero--frame .sub .word-mask{padding:.3em .3em .25em;margin:-.3em -.3em -.25em}
+.hero--frame .sub .word-inner{padding:.3em .3em .25em;margin:-.3em -.3em -.25em}
+@media (max-width:700px){.hero.hero--frame .sub{margin-top:-.22em}}
+
+/* =====================================================================
+   CALL-TO-ACTION SYSTEM — one clear look everywhere.
+   Primary (.btn.solid): solid, high-contrast pill with the arrow in a
+   circle — dark on light backgrounds, white on dark ones.
+   Secondary (.btn.ghost): outlined pill, same size. 48px tall (touch
+   friendly), 15px semibold labels, clear hover + focus states.
+   ===================================================================== */
+.btn{min-height:48px;padding:0 24px;border-radius:999px;border:1.5px solid transparent;font-size:15px;font-weight:600;line-height:1.1;
+  gap:12px;letter-spacing:.005em;text-decoration:none;box-shadow:none}
+.btn:has(> .btn-icon:last-child){padding-right:7px}
+.btn:has(> .btn-icon-ul:first-child){padding-left:7px}
+.btn > .btn-icon{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font-size:15px;transform:none!important;
+  transition:background-color .25s ease,color .25s ease}
+.btn > .btn-icon svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.btn:hover > .btn-icon svg{transform:translate(2px,-2px)}
+.btn:hover > .btn-icon-ul svg{transform:translate(-2px,-2px)}
+.btn:hover > .btn-icon-down svg{transform:translateY(2px)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:focus-visible{outline:2px solid var(--focus,#1f55e0);outline-offset:3px}
+/* primary on light */
+.btn.solid{background:#0a0b10;color:#fff;border-color:#0a0b10}
+.btn.solid > .btn-icon{background:#fff;color:#0a0b10}
+.btn.solid:hover{background:#1f55e0;border-color:#1f55e0;box-shadow:0 14px 30px -14px rgba(31,85,224,.65)}
+/* secondary on light */
+.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(18,20,26,.3)}
+.btn.ghost > .btn-icon{background:rgba(18,20,26,.07);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--ink);background:rgba(18,20,26,.04);box-shadow:none}
+/* on dark surfaces (and when the page theme has switched to dark) */
+:is(.on-dark,.cta-card,.stats-card,.bigquote,.cs-detail,footer,.side-menu) .btn.solid,
+html[data-page-theme="dark"] main section:not(.hero) .btn.solid{background:#fff;color:#0a0b10;border-color:#fff}
+:is(.on-dark,.cta-card,.stats-card,.bigquote,.cs-detail,footer,.side-menu) .btn.solid > .btn-icon,
+html[data-page-theme="dark"] main section:not(.hero) .btn.solid > .btn-icon{background:#0a0b10;color:#fff}
+:is(.on-dark,.cta-card,.stats-card,.bigquote,.cs-detail,footer,.side-menu) .btn.solid:hover,
+html[data-page-theme="dark"] main section:not(.hero) .btn.solid:hover{background:#bfe0ff;border-color:#bfe0ff;color:#0a0b10;box-shadow:0 14px 30px -14px rgba(191,224,255,.5)}
+:is(.on-dark,.cta-card,.stats-card,.bigquote,.cs-detail,footer,.side-menu) .btn.ghost,
+html[data-page-theme="dark"] main section:not(.hero) .btn.ghost{color:#fff;border-color:rgba(255,255,255,.42)}
+:is(.on-dark,.cta-card,.stats-card,.bigquote,.cs-detail,footer,.side-menu) .btn.ghost > .btn-icon,
+html[data-page-theme="dark"] main section:not(.hero) .btn.ghost > .btn-icon{background:rgba(255,255,255,.12);color:#fff}
+:is(.on-dark,.cta-card,.stats-card,.bigquote,.cs-detail,footer,.side-menu) .btn.ghost:hover,
+html[data-page-theme="dark"] main section:not(.hero) .btn.ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.btn.cta-wide{padding-left:24px}
+@media (prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+
+/* Header "Let's talk" — the main CTA, always one tap away on desktop */
+.nav-cta{display:none;align-items:center;gap:10px;min-height:44px;padding:0 6px 0 18px;border-radius:999px;font-size:13px;font-weight:600;
+  background:#fff;color:#0a0b10;text-decoration:none;transition:background .25s ease,color .25s ease,transform .25s ease}
+.nav-cta-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#0a0b10;color:#fff}
+.nav-cta:hover{background:#bfe0ff;transform:translateY(-1px)}
+.nav-cta:focus-visible{outline:2px solid #8fbaff;outline-offset:3px}
+header.nav.nav-light .nav-cta{background:#0a0b10;color:#fff}
+header.nav.nav-light .nav-cta .nav-cta-ic{background:#fff;color:#0a0b10}
+header.nav.nav-light .nav-cta:hover{background:#1f55e0}
+@media (min-width:1101px){.nav-cta{display:inline-flex}}
+body.menu-open .nav-cta{display:none}
+
+/* Typography: clearer card titles, calmer meta, consistent rhythm */
+.case-card h3,.case-card h2{font-size:clamp(17px,1.35vw,21px);line-height:1.25;letter-spacing:-.015em;margin:12px 0 6px}
+.case-card .date{font-size:13px;color:var(--ink-soft)}
+.lede{color:var(--ink-soft)}
+.kicker{color:var(--ink-soft);font-weight:600}
+.big{text-wrap:balance}
+/* Projects/cards with no cover yet: a calm branded placeholder, not an empty box */
+.card-media:not(:has(img)),.project-media:not(:has(img)){
+  background:radial-gradient(ellipse 80% 70% at 30% 20%,rgba(91,157,255,.35),transparent 60%),linear-gradient(160deg,#13151b,#0a0b10)}

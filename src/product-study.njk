@@ -149,7 +149,7 @@ permalink: "/products/{{ p.slug }}/"
           <button type="button" class="related-btn" data-dir="1" aria-label="Next"><span aria-hidden="true">→</span></button>
         </div>
       </div>
-      <div class="prod-grid wide related-grid" tabindex="0" role="region" aria-labelledby="relatedTitle">
+      <div class="prod-grid wide related-grid" tabindex="0" role="region" aria-label="Scrollable list — use arrow keys">
         {% for r in related %}
         <a class="prod-card reveal" href="/products/{{ r.slug }}/">
           {% if r.coverImage %}<img class="prod-thumb" {% if r.coverPosition %}style="object-position:{{ r.coverPosition }}" {% endif %}src="{{ r.coverImage }}" alt="{{ r.name }}" loading="lazy">{% else %}<div class="prod-thumb"></div>{% endif %}
@@ -162,7 +162,7 @@ permalink: "/products/{{ p.slug }}/"
     </section>
     {% endif %}
     <div class="cs-nav-row">
-      <a href="/products/" class="btn ghost" style="color:var(--ink);border-color:var(--line);"><span class="btn-icon btn-icon-ul">{{ icons.up_left() | safe }}</span><span class="btn-label">All products</span></a>
+      <a href="/products/" class="btn ghost"><span class="btn-icon btn-icon-ul">{{ icons.up_left() | safe }}</span><span class="btn-label">All products</span></a>
       {% if p.link and p.link != '#' %}
       <a href="{{ p.link | absoluteUrl }}" class="btn solid" target="_blank" rel="noopener noreferrer"><span class="btn-label">Visit live product</span><span class="btn-icon">{{ icons.up_right() | safe }}</span></a>
       {% else %}

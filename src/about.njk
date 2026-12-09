@@ -118,7 +118,7 @@ layout: base.njk
   <div class="wrap">
     <h2 class="big split-title">{{ site.aboutCtaHeading }}</h2>
     <p class="lede reveal" style="margin:0 auto 28px;">{{ site.aboutCtaParagraph }}</p>
-    <a href="{{ ctaHref }}" class="btn solid reveal" style="color:#fff;background:var(--ink);"{% if ctaHref | first != "/" %} target="_blank" rel="noopener noreferrer"{% endif %}><span class="btn-label">{{ site.aboutCtaButtonLabel or "Contact me" }}</span><span class="btn-icon">{{ icons.up_right() | safe }}</span></a>
+    <a href="{{ ctaHref }}" class="btn solid reveal"{% if ctaHref | first != "/" %} target="_blank" rel="noopener noreferrer"{% endif %}><span class="btn-label">{{ site.aboutCtaButtonLabel or "Contact me" }}</span><span class="btn-icon">{{ icons.up_right() | safe }}</span></a>
   </div>
 </section>
 {%- endif %}

@@ -150,7 +150,7 @@ permalink: "/portfolio/{{ cs.slug }}/"
           <button type="button" class="related-btn" data-dir="1" aria-label="Next"><span aria-hidden="true">→</span></button>
         </div>
       </div>
-      <div class="case-grid wide related-grid" tabindex="0" role="region" aria-labelledby="relatedTitle">
+      <div class="case-grid wide related-grid" tabindex="0" role="region" aria-label="Scrollable list — use arrow keys">
         {% for r in related %}
         <a class="case-card reveal" href="/portfolio/{{ r.slug }}/">
           {% if r.coverImage %}<img class="case-thumb" {% if r.coverPosition %}style="object-position:{{ r.coverPosition }}" {% endif %}src="{{ r.coverImage }}" alt="{{ r.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}
@@ -165,7 +165,7 @@ permalink: "/portfolio/{{ cs.slug }}/"
     </section>
     {% endif %}
     <div class="cs-nav-row">
-      <a href="/portfolio/" class="btn ghost" style="color:var(--ink);border-color:var(--line);"><span class="btn-icon btn-icon-ul">{{ icons.up_left() | safe }}</span><span class="btn-label">All case studies</span></a>
+      <a href="/portfolio/" class="btn ghost"><span class="btn-icon btn-icon-ul">{{ icons.up_left() | safe }}</span><span class="btn-label">All case studies</span></a>
       <a href="/contact/" class="btn solid"><span class="btn-label">Start a project like this</span><span class="btn-icon">{{ icons.up_right() | safe }}</span></a>
     </div>
   </div>
