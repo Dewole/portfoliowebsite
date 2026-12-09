@@ -124,6 +124,7 @@
      and cached from cdnjs, only activates on elements carrying
      data-lottie-src. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+{% if page.url == "/" or page.url == "/pl/" %}<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>{% endif %}
 <script defer src="/assets/main.js"></script>
 </body>
 </html>

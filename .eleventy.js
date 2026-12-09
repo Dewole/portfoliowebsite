@@ -62,6 +62,10 @@ module.exports = function (eleventyConfig) {
     return i < 0 ? `<em>${esc}</em>` : `${esc.slice(0, i)} <em>${esc.slice(i + 1)}</em>`;
   });
 
+  // Hero rotating words: "use, explore, trust, experience" → ["use", …]
+  eleventyConfig.addFilter("wordList", (text) =>
+    String(text || "").split(",").map((w) => w.trim().replace(/[.!]+$/, "")).filter(Boolean));
+
   eleventyConfig.addFilter("telHref", (phone) => {
     const cleaned = String(phone || "").replace(/[^\d+]/g, "");
     return cleaned ? `tel:${cleaned}` : "#";

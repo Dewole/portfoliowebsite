@@ -1,6 +1,7 @@
 // Sets the simplified homepage hero text in both languages:
-//   EN: "Build things people" + script line "love to use."
-//   PL: "Tworzę rzeczy, których ludzie" + script line "chętnie używają."
+//   EN: "Build things people love to" + rotating script words
+//       "use, explore, trust, experience"
+//   PL: "Tworzę rzeczy, które ludzie" + "pokochają, odkryją, docenią, polecą"
 // You can change the wording any time in the Studio: Home page → Hero.
 //
 // Run from inside studio/:
@@ -10,10 +11,10 @@ const { getCliClient } = sanityCli;
 const client = getCliClient({ apiVersion: "2024-01-01" });
 
 const set = {
-  "heroTitle.en": "Build things people",
-  "heroSubtitle.en": "love to use.",
-  "heroTitle.pl": "Tworzę rzeczy, których ludzie",
-  "heroSubtitle.pl": "chętnie używają.",
+  "heroTitle.en": "Build things people love to",
+  "heroSubtitle.en": "use, explore, trust, experience",
+  "heroTitle.pl": "Tworzę rzeczy, które ludzie",
+  "heroSubtitle.pl": "pokochają, odkryją, docenią, polecą",
 };
 for (const id of ["siteSettings", "drafts.siteSettings"]) {
   const exists = await client.fetch(`defined(*[_id == $id][0]._id)`, { id });

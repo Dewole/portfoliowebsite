@@ -37,8 +37,9 @@ layout: base.njk
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-layout">
       <h1 class="hero-heading">
+        {% set heroWords = site.heroSubtitle | wordList %}
         <span class="hero-title split-title" id="heroTitle">{{ site.heroTitle }}</span>
-        <span class="sub script split-title" id="heroSub">{{ site.heroSubtitle }}</span>
+        {% if heroWords.length %}<span class="hero-rotator" id="heroRotator" data-words="{{ heroWords | join('|') }}"><span class="sr-only">{{ heroWords[0] }}</span><span class="hero-rot-word is-current" aria-hidden="true">{{ heroWords[0] }}</span></span>{% endif %}
         <span class="sr-only"> — {{ site.name or "Dewole" }} — {{ site.seoJobTitle or "Product & Brand Designer" }}</span>
       </h1>
       <a href="#portfolio" class="hero-cta"><span class="btn-label">Explore my work</span><span class="hero-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>

@@ -2337,3 +2337,21 @@ body.menu-open .nav-cta{display:none}
 /* Projects/cards with no cover yet: a calm branded placeholder, not an empty box */
 .card-media:not(:has(img)),.project-media:not(:has(img)){
   background:radial-gradient(ellipse 80% 70% at 30% 20%,rgba(91,157,255,.35),transparent 60%),linear-gradient(160deg,#13151b,#0a0b10)}
+
+/* =====================================================================
+   HERO HEADLINE v3 — "Build things people love to" big and bold, then a
+   handwritten word underneath that rewrites itself in a loop
+   (use → explore → trust → experience), animated with GSAP in main.js.
+   ===================================================================== */
+.hero.hero--frame .hero-title{font-size:clamp(40px,6.4vw,108px);line-height:.96;letter-spacing:-.035em;max-width:13.5ch;text-wrap:balance}
+.hero-rotator{display:inline-grid;position:relative;margin:-.08em 0 0 -.02em;font-family:"Holimount","Instrument Serif",Georgia,serif;
+  font-weight:400;font-style:normal;letter-spacing:0;color:#fff;font-size:clamp(150px,21vw,320px);line-height:.5;margin-top:.02em;margin-bottom:.14em}
+.hero-rot-word{grid-area:1 / 1;white-space:nowrap;padding:.12em .2em .18em .04em;margin:-.12em -.2em -.18em -.04em;
+  text-shadow:0 2px 24px rgba(0,0,0,.25);will-change:clip-path,transform,opacity}
+.hero-rot-word:not(.is-current){opacity:0}
+html.motion .hero--frame .hero-rotator{opacity:0}
+html.motion .hero--frame.is-in .hero-rotator{opacity:1;transition:opacity .6s ease .75s}
+@media (max-width:700px){
+  .hero.hero--frame .hero-title{font-size:clamp(38px,11.5vw,56px);max-width:none}
+  .hero-rotator{font-size:clamp(120px,36vw,170px)}
+}
