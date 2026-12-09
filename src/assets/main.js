@@ -459,6 +459,35 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     }
   })();
 
+  // ---- PAGE THEME ON SCROLL (homepage) — whichever [data-theme] section
+  // crosses the middle of the screen sets the whole page's colours. ----
+  (function(){
+    if(!document.querySelector('.hero--frame')) return;
+    const secs = Array.from(document.querySelectorAll('[data-theme]'));
+    if(!secs.length) return;
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const COLORS = { light:'#edf0f3', dark:'#0a0b10', accent:'#d6e6ff' };
+    root.classList.add('theme-motion');
+    let current = null, ticking = false;
+    function update(){
+      ticking = false;
+      const mid = window.innerHeight / 2;
+      let theme = 'light';
+      for(const s of secs){
+        const r = s.getBoundingClientRect();
+        if(r.top <= mid && r.bottom > mid){ theme = s.dataset.theme || 'light'; break; }
+      }
+      if(theme === current) return;
+      current = theme;
+      root.setAttribute('data-page-theme', theme);
+      if(meta && COLORS[theme]) meta.setAttribute('content', COLORS[theme]);
+    }
+    window.addEventListener('scroll', ()=>{ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
   // ---- HERO SCROLL PARALLAX — media sinks, headline lifts and fades ----
   (function(){
     const hero = document.querySelector('.hero--frame');

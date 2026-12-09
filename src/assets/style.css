@@ -1956,16 +1956,14 @@ body.filter-sheet-open .to-top{opacity:0;pointer-events:none}
 .intro{display:none}
 html.show-intro{overflow:hidden}
 html.show-intro .intro{position:fixed;inset:0;z-index:3000;display:block;color:#fff;cursor:progress;
-  animation:intro-failsafe 0s 5s forwards}
+  animation:intro-failsafe 0s 6s forwards}
 html.intro-done .intro{display:none}
 @keyframes intro-failsafe{to{visibility:hidden;opacity:0}}
 .intro-cols{position:absolute;inset:0;display:flex}
 .intro-cols span{flex:1 1 0;margin-right:-1px;background:var(--dark,#0a0b10)}
 .intro-inner{position:absolute;inset:0;display:grid;place-items:center}
 .intro-logo{width:clamp(110px,13vw,190px);height:auto;overflow:visible}
-.intro-logo .il-mask{clip-path:inset(-2px -2px -2px -2px)}
-.intro-logo .il{transform-box:fill-box;transform-origin:50% 100%}
-.intro-logo .il-dash{transform-origin:0 50%;fill:#8fbaff}
+.intro-logo .il{fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:.4;stroke-linejoin:round}
 .intro-foot{position:absolute;left:max(24px,calc((100vw - var(--maxw)) / 2 + 32px));right:max(24px,calc((100vw - var(--maxw)) / 2 + 32px));
   bottom:clamp(28px,4vw,56px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 .intro-label{font-size:13px;font-weight:650;line-height:1.45;letter-spacing:.01em}
@@ -2047,3 +2045,31 @@ html.motion .mreveal.mreveal-done{clip-path:none}
 .cs-hero-img.has-parallax{overflow:hidden;border-radius:var(--radius)}
 .cs-hero-img.has-parallax > img,.cs-hero-img.has-parallax > video,.cs-hero-img.has-parallax > .cs-hero-lottie{scale:1.12;will-change:translate}
 @media (prefers-reduced-motion:reduce){.hero-fallback span{animation:none}}
+
+/* =====================================================================
+   PAGE THEME ON SCROLL (homepage) — the whole page background and text
+   colours fade to the theme of the section crossing the middle of the
+   screen (data-theme="light|dark|accent"). main.js sets
+   html[data-page-theme]; registered colour properties let them animate.
+   ===================================================================== */
+@property --bg{syntax:'<color>';inherits:true;initial-value:#edf0f3}
+@property --bg-card{syntax:'<color>';inherits:true;initial-value:#f4f6f9}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#12141a}
+@property --ink-soft{syntax:'<color>';inherits:true;initial-value:#565a60}
+@property --line{syntax:'<color>';inherits:true;initial-value:rgba(18,20,26,.1)}
+@property --accent-ink{syntax:'<color>';inherits:true;initial-value:#1f55e0}
+html.theme-motion{transition:--bg .8s ease,--bg-card .8s ease,--ink .8s ease,--ink-soft .8s ease,--line .8s ease,--accent-ink .8s ease}
+html.theme-motion body{background:var(--bg)}
+html[data-page-theme="dark"]{--bg:#0a0b10;--bg-card:#13151b;--ink:#f1f4f7;--ink-soft:#a4abb6;--line:rgba(255,255,255,.12);--accent-ink:#8fbaff}
+html[data-page-theme="accent"]{--bg:#d6e6ff;--bg-card:#e8f1ff;--line:rgba(18,20,26,.12)}
+@media (prefers-reduced-motion:reduce){html.theme-motion{transition:none}}
+
+/* Cards: no dimming of the other cards on hover (Portfolio / Products,
+   homepage and listing pages) */
+.case-grid.wide:hover .case-card,.case-track:hover .case-card,.prod-grid.home:hover .prod-card,
+.prod-grid:hover .prod-card,.case-grid:hover .case-card{opacity:1}
+
+/* Hero headline: plain first line + script second line */
+.hero.hero--frame .hero-title{text-transform:none;font-weight:700;font-size:clamp(30px,3.6vw,58px);line-height:1.02;letter-spacing:-.03em}
+.hero.hero--frame .sub{font-size:clamp(84px,11.5vw,190px);line-height:.95;margin:-.12em 0 -.06em -.03em}
+@media (max-width:700px){.hero.hero--frame .hero-title{font-size:clamp(28px,8vw,40px)}.hero.hero--frame .sub{font-size:clamp(68px,20vw,100px);line-height:1}}

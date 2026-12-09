@@ -5,7 +5,7 @@ layout: base.pl.njk
 <!-- HERO — one rounded media frame, headline bottom-left, one call to action.
      Media comes from the CMS "Hero background" (video, image, animation or
      Spline); with none set, a soft dark gradient fills the frame. -->
-<section class="hero hero--frame" id="s1">
+<section class="hero hero--frame" data-theme="light" id="s1">
   <div class="hero-frame" data-hero-frame>
     <div class="hero-media" data-hero-media>
       {% if sitePl.heroBackgroundAttachment and sitePl.heroBackgroundAttachment.mimeType == 'video/mp4' %}
@@ -25,6 +25,7 @@ layout: base.pl.njk
       <h1 class="hero-heading">
         <span class="hero-title split-title" id="heroTitle">{{ sitePl.heroTitle }}</span>
         <span class="sub script split-title" id="heroSub">{{ sitePl.heroSubtitle }}</span>
+        <span class="sr-only"> — {{ sitePl.name or "Dewole" }} — {{ sitePl.seoJobTitle or "Product & Brand Designer" }}</span>
       </h1>
       <a href="#portfolio" class="hero-cta"><span class="btn-label">Zobacz moje prace</span><span class="hero-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
     </div>
@@ -35,7 +36,7 @@ layout: base.pl.njk
 
 <!-- ENTITY OVERVIEW -->
 {%- if sitePl.showOverview != false %}
-<section class="entity" id="s2">
+<section class="entity" data-theme="light" id="s2">
   <div class="wrap">
     <div class="kicker">O MNIE <span class="n">· AKTUALIZACJA {{ sitePl.updatedLabel }}</span></div>
     <h2 class="big split-title">Kim jest {{ sitePl.name }}?</h2>
@@ -66,7 +67,7 @@ layout: base.pl.njk
 
 <!-- ABOUT SPLIT -->
 {%- if sitePl.showAbout != false %}
-<section class="about" id="s3">
+<section class="about" data-theme="light" id="s3">
   <div class="wrap about-grid">
     <div>
       <div class="kicker">{{ sitePl.name }} · {{ sitePl.role }}</div>
@@ -104,7 +105,7 @@ layout: base.pl.njk
 
 <!-- SERVICES -->
 {%- if sitePl.showServices != false %}
-<section class="services on-dark" id="s4">
+<section class="services on-dark" data-theme="dark" id="s4">
   <div class="wrap">
     <div class="services-head">
       <div>
@@ -149,7 +150,7 @@ layout: base.pl.njk
 
 <!-- STATS -->
 {%- if sitePl.showStats != false %}
-<section class="stats" id="s5">
+<section class="stats" data-theme="light" id="s5">
   <div class="wrap">
     <div class="stats-card on-dark">
       <div class="stats-glow" aria-hidden="true"><span></span><span></span></div>
@@ -175,7 +176,7 @@ layout: base.pl.njk
 
 <!-- PORTFOLIO -->
 {%- if sitePl.showPortfolio != false %}
-<section class="portfolio" id="portfolio">
+<section class="portfolio" data-theme="dark" id="portfolio">
   <div class="wrap">
     <div class="kicker">{{ sitePl.portfolioKicker or "PORTFOLIO" }}</div>
     <h2 class="big split-title">{{ sitePl.portfolioHeading or "Zobacz efekty na własne oczy" }}</h2>
@@ -212,7 +213,7 @@ layout: base.pl.njk
 
 <!-- PRODUCTS -->
 {%- if sitePl.showProducts != false %}
-<section class="products" id="products">
+<section class="products" data-theme="light" id="products">
   <div class="wrap">
     <div class="kicker">{{ sitePl.productsKicker or "PRODUKTY" }}</div>
     <h2 class="big split-title">{{ sitePl.productsHeading or "Produkty, które wdrożyłem" }}</h2>
@@ -241,7 +242,7 @@ layout: base.pl.njk
 
 <!-- PHOTOGRAPHY -->
 {%- if sitePl.showPhotography != false %}
-<section class="photography" id="photography">
+<section class="photography" data-theme="dark" id="photography">
   <div class="wrap">
     <div class="kicker">{{ sitePl.photographyKicker }}</div>
     <h2 class="big split-title">{{ sitePl.photographyHeading }}</h2>
@@ -275,7 +276,7 @@ layout: base.pl.njk
 
 <!-- TESTIMONIALS -->
 {%- if sitePl.showTestimonials != false %}
-<section class="testi" id="s7">
+<section class="testi" data-theme="light" id="s7">
   <div class="wrap testi-grid">
     <div>
       <div class="kicker">OPINIE</div>
@@ -306,7 +307,7 @@ layout: base.pl.njk
 
 <!-- BIG QUOTE CTA -->
 {%- if sitePl.showBigQuote != false %}
-<section class="bigquote on-dark">
+<section class="bigquote on-dark" data-theme="dark">
   {%- if sitePl.bigQuoteBackgroundAttachment and sitePl.bigQuoteBackgroundAttachment.mimeType == 'video/mp4' %}
   <div class="bigquote-bg-media"><video class="bigquote-bg-video" autoplay muted loop playsinline preload="metadata" src="{{ sitePl.bigQuoteBackgroundAttachment.src }}"></video></div>
   <div class="bigquote-bg-scrim"></div>
@@ -329,7 +330,7 @@ layout: base.pl.njk
 
 <!-- FINAL CTA -->
 {%- if sitePl.showFinalCta != false %}
-<section class="final-cta" id="contact">
+<section class="final-cta" data-theme="accent" id="contact">
   <div class="wrap">
     <h2 class="big split-title">{{ sitePl.finalCtaHeading }}</h2>
     <p class="lede reveal" style="margin:0 auto 28px;">{{ sitePl.finalCtaSubheading }}</p>

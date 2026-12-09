@@ -23,7 +23,7 @@
 <noscript><style>.reveal{opacity:1!important;transform:none!important}.split-title .word-inner{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
-{% set introRole = sitePl.heroSubtitle or "Product & Brand Designer" %}{% set introName = sitePl.name %}{% include "intro.njk" %}
+{% set introRole = sitePl.seoJobTitle or "Product & Brand Designer" %}{% set introName = sitePl.name %}{% include "intro.njk" %}
 <a class="skip-link" href="#main">Przejdź do treści</a>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
@@ -91,7 +91,7 @@
 {{ content | safe }}
 </main>
 
-<footer>
+<footer data-theme="dark">
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-col">

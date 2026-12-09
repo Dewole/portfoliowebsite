@@ -118,8 +118,8 @@ export default defineType({
 
     // Hero — top of the homepage, always shown
     defineField({ name: "heroEyebrow", title: "Hero — eyebrow label", type: "localeString", group: "hero" }),
-    defineField({ name: "heroTitle", title: "Hero — title", type: "localeString", group: "hero" }),
-    defineField({ name: "heroSubtitle", title: "Hero — subtitle (script line)", type: "localeString", group: "hero" }),
+    defineField({ name: "heroTitle", title: "Hero — headline (first line)", description: "Short and plain, e.g. \"Build things people\". Shown bottom-left of the hero frame.", type: "localeString", group: "hero" }),
+    defineField({ name: "heroSubtitle", title: "Hero — script line (second line)", description: "Finishes the headline in the handwritten font, e.g. \"love to use.\"", type: "localeString", group: "hero" }),
     defineField({ name: "heroHandwriteText", title: "Hero — handwritten name", type: "string", group: "hero" }),
     defineField({
       name: "heroBackgroundImage",
