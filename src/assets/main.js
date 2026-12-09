@@ -394,13 +394,86 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
   },{threshold:.3});
 
   splitTitles.forEach(el=>{
-    if(el.closest('.hero')){
-      // hero text is visible immediately on load — reveal shortly after paint
-      setTimeout(()=>el.classList.add('in'), el.id==='heroSub' ? 480 : 250);
-    } else {
-      splitIO.observe(el);
-    }
+    if(!el.closest('.hero')) splitIO.observe(el);
   });
+
+  // ---- HERO ENTRANCE — plays when the intro loader hands over (or right
+  // away when there's no intro): the frame opens out, the media settles
+  // from a zoom, the words rise, then the button. See _includes/intro.njk.
+  (function(){
+    const hero = document.querySelector('.hero');
+    if(!hero) return;
+    function go(){
+      hero.classList.add('is-in');
+      hero.querySelectorAll('.split-title').forEach(el=>{
+        setTimeout(()=>el.classList.add('in'), reduceMotion ? 0 : (el.id === 'heroSub' ? 700 : 450));
+      });
+      setTimeout(()=>hero.classList.add('is-settled'), 1700);
+    }
+    if(window.__heroGo) go(); else document.addEventListener('hero:go', go, { once:true });
+    // fallback if the intro script never ran
+    setTimeout(()=>{ if(!hero.classList.contains('is-in')) go(); }, 6000);
+  })();
+
+  // ---- MEDIA REVEALS — project images open out of an inset as they scroll
+  // in (clip + settle from a slight zoom), then the case-study cover drifts
+  // gently with scroll. Listing grids, case-study cover and section media.
+  (function(){
+    if(reduceMotion || !document.documentElement.classList.contains('motion')) return;
+    const sel = [
+      '#portfolioGrid .case-thumb', '#productsGrid .prod-thumb',
+      '.cs-hero-img',
+      '.cs-section .cs-grid-item > .cs-media-img',
+      '.cs-section .cs-grid-item > .cs-media-video-wrap',
+      '.cs-section .cs-grid-item > .cs-media-lottie-wrap'
+    ].join(',');
+    const els = Array.from(document.querySelectorAll(sel));
+    if(!els.length || !('IntersectionObserver' in window)) return;
+    els.forEach(el=>el.classList.add('mreveal'));
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+        const el = e.target;
+        io.unobserve(el);
+        el.classList.add('in');
+        setTimeout(()=>el.classList.add('mreveal-done'), 1900);
+      });
+    }, { rootMargin: '0px 0px -14% 0px' });
+    els.forEach(el=>io.observe(el));
+
+    // gentle parallax on the case-study cover image
+    const cover = document.querySelector('.cs-hero-img');
+    const coverMedia = cover && cover.querySelector('img, video, .cs-hero-lottie');
+    if(coverMedia){
+      cover.classList.add('has-parallax');
+      let t = false;
+      const upd = ()=>{
+        t = false;
+        const r = cover.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+        coverMedia.style.translate = '0 ' + ((p - .5) * 10).toFixed(2) + '%';
+      };
+      window.addEventListener('scroll', ()=>{ if(!t){ t = true; requestAnimationFrame(upd); } }, { passive:true });
+      upd();
+    }
+  })();
+
+  // ---- HERO SCROLL PARALLAX — media sinks, headline lifts and fades ----
+  (function(){
+    const hero = document.querySelector('.hero--frame');
+    if(!hero || reduceMotion) return;
+    let ticking = false;
+    function update(){
+      ticking = false;
+      const r = hero.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+      hero.style.setProperty('--hp', p.toFixed(3));
+      hero.classList.toggle('is-scrolled', p > 0.001);
+    }
+    window.addEventListener('scroll', ()=>{ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
+    update();
+  })();
 
   // ---- HERO HANDWRITE — "Digital designer" wipes in like a pen stroke, after the sub-heading reveals ----
   const heroHandwrite = document.getElementById('heroHandwrite');
@@ -436,7 +509,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
   const heroSection = document.getElementById('s1');
   const heroTitle = document.getElementById('heroTitle');
   let heroPX = 0, heroPY = 0;
-  if(heroSection && !reduceMotion){
+  if(heroSection && !reduceMotion && !heroSection.classList.contains('hero--frame')){
     heroSection.addEventListener('mousemove', (e)=>{
       const r = heroSection.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;

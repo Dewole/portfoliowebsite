@@ -2,34 +2,32 @@
 layout: base.pl.njk
 ---
 {% import "icons.njk" as icons %}
-<!-- HERO -->
-<section class="hero" id="s1">
-  {% if sitePl.heroBackgroundAttachment and sitePl.heroBackgroundAttachment.mimeType == 'video/mp4' %}
-  <div class="hero-bg-media"><video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" src="{{ sitePl.heroBackgroundAttachment.src }}"></video></div>
-  <div class="hero-bg-scrim"></div>
-  {% elif sitePl.heroBackgroundAttachment and sitePl.heroBackgroundAttachment.mimeType == 'application/json' %}
-  <div class="hero-bg-media"><div class="hero-bg-lottie" data-lottie-inline>{% if sitePl.heroBackgroundAttachment.jsonDataSafe %}<script type="application/json">{{ sitePl.heroBackgroundAttachment.jsonDataSafe | safe }}</script>{% endif %}</div></div>
-  <div class="hero-bg-scrim"></div>
-  {% elif sitePl.heroBackgroundImage %}
-  <div class="hero-bg-media"><img src="{{ sitePl.heroBackgroundImage }}" alt="" loading="eager"></div>
-  <div class="hero-bg-scrim"></div>
-  {% elif sitePl.heroSplineUrl %}
-  <iframe class="hero-spline" src="{{ sitePl.heroSplineUrl }}" title="" tabindex="-1" aria-hidden="true" loading="lazy" allow="fullscreen"></iframe>
-  <div class="hero-spline-scrim"></div>
-  {% endif %}
-  <div class="hero-grid"></div>
-  <div class="blob-wrap w1"><div class="hero-blob b1"></div></div>
-  <div class="blob-wrap w2"><div class="hero-blob b2"></div></div>
-  <div class="brackets"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
-  <div class="eyebrow"><span class="plus">+</span> {{ sitePl.heroEyebrow }}</div>
-  <h1 class="hero-heading">
-    <span class="hero-title split-title" id="heroTitle">{{ sitePl.heroTitle }}</span>
-    <span class="sub script split-title" id="heroSub">{{ sitePl.heroSubtitle }}</span>
-  </h1>
-  <div class="hero-handwrite" id="heroHandwrite">{{ sitePl.heroHandwriteText }}</div>
-  <div class="cta-row">
-    <a href="/pl/portfolio/" class="btn solid"><span class="btn-label">Studia przypadków</span><span class="btn-icon">{{ icons.up_right() | safe }}</span></a>
-    <a href="/pl/products/" class="btn ghost"><span class="btn-label">Produkty</span><span class="btn-icon btn-icon-pop"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span></a>
+<!-- HERO — one rounded media frame, headline bottom-left, one call to action.
+     Media comes from the CMS "Hero background" (video, image, animation or
+     Spline); with none set, a soft dark gradient fills the frame. -->
+<section class="hero hero--frame" id="s1">
+  <div class="hero-frame" data-hero-frame>
+    <div class="hero-media" data-hero-media>
+      {% if sitePl.heroBackgroundAttachment and sitePl.heroBackgroundAttachment.mimeType == 'video/mp4' %}
+      <video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" src="{{ sitePl.heroBackgroundAttachment.src }}"></video>
+      {% elif sitePl.heroBackgroundAttachment and sitePl.heroBackgroundAttachment.mimeType == 'application/json' %}
+      <div class="hero-bg-lottie" data-lottie-inline>{% if sitePl.heroBackgroundAttachment.jsonDataSafe %}<script type="application/json">{{ sitePl.heroBackgroundAttachment.jsonDataSafe | safe }}</script>{% endif %}</div>
+      {% elif sitePl.heroBackgroundImage %}
+      <img class="hero-bg-img" src="{{ sitePl.heroBackgroundImage }}" alt="" loading="eager" fetchpriority="high">
+      {% elif sitePl.heroSplineUrl %}
+      <iframe class="hero-spline" src="{{ sitePl.heroSplineUrl }}" title="" tabindex="-1" aria-hidden="true" loading="lazy" allow="fullscreen"></iframe>
+      {% else %}
+      <div class="hero-fallback" aria-hidden="true"><span></span><span></span></div>
+      {% endif %}
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-layout">
+      <h1 class="hero-heading">
+        <span class="hero-title split-title" id="heroTitle">{{ sitePl.heroTitle }}</span>
+        <span class="sub script split-title" id="heroSub">{{ sitePl.heroSubtitle }}</span>
+      </h1>
+      <a href="#portfolio" class="hero-cta"><span class="btn-label">Zobacz moje prace</span><span class="hero-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+    </div>
   </div>
 </section>
 

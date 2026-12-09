@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){var d=document.documentElement;try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');if(!sessionStorage.getItem('dw-intro'))d.classList.add('show-intro');}}catch(e){}})();</script>
 {% set ml = sitePl %}{% include "seo-head.njk" %}
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -22,6 +23,7 @@
 <noscript><style>.reveal{opacity:1!important;transform:none!important}.split-title .word-inner{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
+{% set introRole = sitePl.heroSubtitle or "Product & Brand Designer" %}{% set introName = sitePl.name %}{% include "intro.njk" %}
 <a class="skip-link" href="#main">Przejdź do treści</a>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
