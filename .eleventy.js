@@ -54,6 +54,14 @@ module.exports = function (eleventyConfig) {
       .map((cs) => ({ image: cs.coverImage, video: "", position: cs.coverPosition || "", title: cs.title, cat: cs.tag || cs.category || "", alt: cs.title, href: `${prefix || ""}/portfolio/${cs.slug}/` }));
   });
 
+  // "Let's make something memorable." style: the heading's last word gets
+  // the script font (wrapped in <em>). Escapes the text first.
+  eleventyConfig.addFilter("lastWordScript", (text) => {
+    const esc = String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").trim();
+    const i = esc.lastIndexOf(" ");
+    return i < 0 ? `<em>${esc}</em>` : `${esc.slice(0, i)} <em>${esc.slice(i + 1)}</em>`;
+  });
+
   eleventyConfig.addFilter("telHref", (phone) => {
     const cleaned = String(phone || "").replace(/[^\d+]/g, "");
     return cleaned ? `tel:${cleaned}` : "#";

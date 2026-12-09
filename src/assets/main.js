@@ -548,7 +548,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     const cardCat = hero.querySelector('[data-card-cat]');
     const cardThumb = hero.querySelector('[data-card-thumb]');
     const cur = hero.querySelector('[data-slide-current]');
-    const segs = Array.from(hero.querySelectorAll('[data-slide-progress] > span'));
+    const segs = Array.from(hero.querySelectorAll('[data-slide-progress] > *'));
     const prevBtn = hero.querySelector('[data-slide-prev]');
     const nextBtn = hero.querySelector('[data-slide-next]');
     const toggle = hero.querySelector('[data-slide-toggle]');
@@ -582,7 +582,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     function paintProgress(){
       segs.forEach((sg, i)=>{
         sg.classList.toggle('is-done', i < index);
-        const bar = sg.firstChild;
+        const bar = sg.querySelector('i');
         if(bar && bar._anim){ bar._anim.cancel(); bar._anim = null; }
         if(bar) bar.style.transform = i < index ? 'scaleX(1)' : 'scaleX(0)';
       });
@@ -591,7 +591,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     function startTimer(){
       stopTimer();
       if(!animated || !segs.length) return;
-      const bar = segs[index].firstChild;
+      const bar = segs[index].querySelector('i');
       timer = bar.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration: DURATION, easing:'linear', fill:'forwards' });
       bar._anim = timer;
       timer.onfinish = ()=>go(index + 1, 1);
@@ -632,6 +632,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     }
 
     if(slides.length < 2){ syncVideos(); return; }
+    segs.forEach((sg, i)=>sg.addEventListener('click', ()=>{ if(i !== index) go(i, i > index ? 1 : -1); }));
     if(prevBtn) prevBtn.addEventListener('click', ()=>go(index - 1, -1));
     if(nextBtn) nextBtn.addEventListener('click', ()=>go(index + 1, 1));
     if(toggle){
@@ -670,6 +671,18 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     function begin(){ setTimeout(()=>{ started = true; syncVideos(); startTimer(); }, 1500); }
     if(window.__heroGo) begin(); else document.addEventListener('hero:go', begin, { once:true });
   })();
+
+  // ---- "Copy email address" button (contact section) ----
+  document.querySelectorAll('[data-copy]').forEach(btn=>{
+    const label = btn.querySelector('span');
+    const original = label ? label.textContent : '';
+    btn.addEventListener('click', async ()=>{
+      try { await navigator.clipboard.writeText(btn.dataset.copy); }
+      catch(e){ window.location.href = 'mailto:' + btn.dataset.copy; return; }
+      btn.classList.add('is-copied'); if(label) label.textContent = btn.dataset.copied || 'Copied';
+      setTimeout(()=>{ btn.classList.remove('is-copied'); if(label) label.textContent = original; }, 2200);
+    });
+  });
 
   // ---- HERO SCROLL PARALLAX — media sinks, headline lifts and fades ----
   (function(){

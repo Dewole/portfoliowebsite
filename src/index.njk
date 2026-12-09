@@ -7,7 +7,7 @@ layout: base.njk
      Spline); with none set, a soft dark gradient fills the frame. -->
 <section class="hero hero--frame" data-theme="light" id="s1">
   <div class="hero-frame" data-hero-frame>
-    {% set heroSlides = site.heroSlides if (site.heroSlides and site.heroSlides.length) else (caseStudies | heroSlidesFromCases(6, "")) %}
+    {% set heroSlides = site.heroSlides or [] %}
     {% if heroSlides.length %}
     <div class="hero-media" data-hero-media>
       <div class="hero-slides" id="heroSlides" data-slider aria-roledescription="carousel" aria-label="Featured work">
@@ -45,20 +45,10 @@ layout: base.njk
     </div>
     {% if heroSlides.length %}
     <div class="hero-aside">
-      <a class="hero-card" data-hero-card href="{{ heroSlides[0].href or '#' }}">
-        <span class="hero-card-thumb"><img data-card-thumb src="{{ heroSlides[0].image }}" alt="" loading="lazy"></span>
-        <span class="hero-card-body"><span class="hero-card-kicker">Now showing</span><strong data-card-title>{{ heroSlides[0].title }}</strong><span class="hero-card-cat" data-card-cat>{{ heroSlides[0].cat }}</span></span>
-        <span class="hero-card-arrow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </a>
       {% if heroSlides.length > 1 %}
       <div class="hero-controls" data-slider-controls>
-        <span class="hero-count" aria-hidden="true"><span data-slide-current>01</span><span class="hero-count-sep">/</span><span data-slide-total>{% if heroSlides.length < 10 %}0{% endif %}{{ heroSlides.length }}</span></span>
-        <span class="hero-progress" aria-hidden="true" data-slide-progress>{% for sl in heroSlides %}<span><i></i></span>{% endfor %}</span>
-        <span class="hero-buttons">
-          <button class="hero-btn" type="button" data-slide-prev aria-controls="heroSlides" aria-label="Previous slide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <button class="hero-btn" type="button" data-slide-toggle aria-controls="heroSlides" aria-label="Pause slideshow" data-label-pause="Pause slideshow" data-label-play="Play slideshow"><svg class="ic-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
-          <button class="hero-btn" type="button" data-slide-next aria-controls="heroSlides" aria-label="Next slide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        </span>
+        <span class="hero-progress" data-slide-progress>{% for sl in heroSlides %}<button type="button" class="hero-seg" data-slide-to="{{ loop.index0 }}" aria-controls="heroSlides" aria-label="Go to slide {{ loop.index }}{% if sl.title %}: {{ sl.title }}{% endif %}"><span><i></i></span></button>{% endfor %}</span>
+        <button class="hero-btn" type="button" data-slide-toggle aria-controls="heroSlides" aria-label="Pause slideshow" data-label-pause="Pause slideshow" data-label-play="Play slideshow"><svg class="ic-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
         <span class="sr-only" aria-live="polite" data-slide-status></span>
       </div>
       {% endif %}
@@ -362,11 +352,20 @@ layout: base.njk
 
 <!-- FINAL CTA -->
 {%- if site.showFinalCta != false %}
-<section class="final-cta" data-theme="accent" id="contact">
+<section class="final-cta contact-x" data-theme="accent" id="contact" aria-labelledby="ctaTitle">
   <div class="wrap">
-    <h2 class="big split-title">{{ site.finalCtaHeading }}</h2>
-    <p class="lede reveal" style="margin:0 auto 28px;">{{ site.finalCtaSubheading }}</p>
-    <a href="/contact/" class="btn solid reveal" style="color:#fff;background:var(--ink);"><span class="btn-label">Send me a message</span><span class="btn-icon">{{ icons.up_right() | safe }}</span></a>
+    <div class="contact-head">
+      <p class="kicker reveal">Have a project in mind?</p>
+      <h2 class="contact-title split-title" id="ctaTitle">{{ (site.finalCtaHeading or "Let’s make something memorable.") | lastWordScript | safe }}</h2>
+      {% if site.finalCtaSubheading %}<p class="contact-copy reveal">{{ site.finalCtaSubheading }}</p>{% endif %}
+    </div>
+    <ul class="contact-list" role="list">
+      {% if site.email %}<li class="reveal"><a class="contact-row" href="mailto:{{ site.email }}"><span class="contact-row-label">Email me</span><span class="contact-row-detail">{{ site.email }}</span><span class="contact-row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></li>{% endif %}
+      {% if site.phone %}<li class="reveal"><a class="contact-row" href="{{ site.phone | telHref }}"><span class="contact-row-label">Give me a call</span><span class="contact-row-detail">{{ site.phone }}</span><span class="contact-row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></li>{% endif %}
+      {% if site.linkedinUrl %}<li class="reveal"><a class="contact-row" href="{{ site.linkedinUrl }}" target="_blank" rel="noopener"><span class="contact-row-label">Connect on LinkedIn</span><span class="contact-row-detail">LinkedIn<span class="sr-only"> (opens in a new tab)</span></span><span class="contact-row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></li>{% endif %}
+      <li class="reveal"><a class="contact-row" href="/contact/"><span class="contact-row-label">Send a message</span><span class="contact-row-detail">Contact form</span><span class="contact-row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></li>
+    </ul>
+    {% if site.email %}<button type="button" class="contact-copy-btn reveal" data-copy="{{ site.email }}" data-copied="Email copied"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy email address</span></button>{% endif %}
   </div>
 </section>
 {%- endif %}
