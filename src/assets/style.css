@@ -2355,3 +2355,14 @@ html.motion .hero--frame.is-in .hero-rotator{opacity:1;transition:opacity .6s ea
   .hero.hero--frame .hero-title{font-size:clamp(38px,11.5vw,56px);max-width:none}
   .hero-rotator{font-size:clamp(120px,36vw,170px)}
 }
+
+/* Hero headline on wide screens: the text column was capped at 760px, so
+   at full size the title broke onto three lines. Let it use up to ~70% of
+   the frame so it always sits on two lines like the design. */
+.hero--frame .hero-layout{max-width:min(1180px,72%)}
+.hero.hero--frame .hero-title{max-width:14ch}
+.hero-rotator{margin-top:-.06em}
+/* Rotating script words in brand blue (light → mid gradient, legible on dark) */
+.hero-rot-word{color:transparent;background:linear-gradient(120deg,#bfe0ff 0%,#8fbaff 45%,#5b9dff 100%);
+  -webkit-background-clip:text;background-clip:text;text-shadow:none}
+@media (max-width:900px){.hero--frame .hero-layout{max-width:none}}
