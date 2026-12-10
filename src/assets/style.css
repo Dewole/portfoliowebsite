@@ -2366,3 +2366,12 @@ html.motion .hero--frame.is-in .hero-rotator{opacity:1;transition:opacity .6s ea
 .hero-rot-word{color:transparent;background:linear-gradient(120deg,#bfe0ff 0%,#8fbaff 45%,#5b9dff 100%);
   -webkit-background-clip:text;background-clip:text;text-shadow:none}
 @media (max-width:900px){.hero--frame .hero-layout{max-width:none}}
+
+/* Rotating word: typewriter version — one word element + blinking cursor */
+.hero-rotator{display:inline-flex;align-items:flex-end}
+.hero-rot-word{min-width:.05em}
+.hero-caret{display:inline-block;width:.02em;min-width:3px;height:.3em;margin:0 0 .02em .06em;border-radius:2px;background:#8fbaff;
+  animation:heroCaret 1s steps(1) infinite;align-self:flex-end;transform:translateY(-.1em)}
+.hero-rotator.is-typing .hero-caret{animation:none;opacity:1}
+@keyframes heroCaret{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero-caret{display:none}}

@@ -685,51 +685,43 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     });
   });
 
-  // ---- HERO ROTATING WORD — the script word rewrites itself in a loop:
-  // the current word lifts away and blurs out, the next one is "written"
-  // on left-to-right (clip wipe). GSAP when available, Web Animations
-  // otherwise; static first word for reduced motion. Pauses off-screen. ----
+  // ---- HERO ROTATING WORD — typewriter: after a pause the word is deleted
+  // letter by letter and the next one typed in, with a blinking cursor.
+  // Loops use → explore → trust → experience. Pauses off-screen / in a
+  // background tab; static first word (no cursor) for reduced motion. ----
   (function(){
     const rot = document.getElementById('heroRotator');
     if(!rot) return;
     const words = (rot.dataset.words || '').split('|').filter(Boolean);
-    const sr = rot.querySelector('.sr-only');
-    if(words.length < 2 || reduceMotion) return;
-    // build one element per word, stacked in the same grid cell
-    const first = rot.querySelector('.hero-rot-word');
-    const els = [first];
-    words.slice(1).forEach(w=>{ const e = first.cloneNode(false); e.className = 'hero-rot-word'; e.textContent = w; rot.appendChild(e); els.push(e); });
-    let i = 0, timer = null, visible = true, running = false;
-    const HOLD = 2200;
-    const HIDE = 'inset(-40% 105% -50% -15%)', SHOW = 'inset(-40% -15% -50% -15%)';
-    function swap(){
-      const cur = els[i], ni = (i + 1) % els.length, nxt = els[ni];
-      i = ni;
-      if(sr) sr.textContent = words[i];
-      if(window.gsap){
-        const g = window.gsap;
-        g.timeline({ onComplete: schedule })
-          .to(cur, { yPercent: -35, opacity: 0, filter: 'blur(6px)', duration: .55, ease: 'power3.in' }, 0)
-          .call(()=>{ cur.classList.remove('is-current'); g.set(cur, { clearProps: 'all' }); })
-          .fromTo(nxt, { opacity: 1, clipPath: HIDE, x: -10, yPercent: 0, filter: 'blur(0px)' },
-                       { clipPath: SHOW, x: 0, duration: 1.15, ease: 'power2.inOut', onStart: ()=>nxt.classList.add('is-current') }, .35);
-      } else {
-        cur.animate([{ transform:'none', opacity:1, filter:'blur(0)' }, { transform:'translateY(-35%)', opacity:0, filter:'blur(6px)' }], { duration: 550, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' })
-          .onfinish = ()=>{ cur.classList.remove('is-current'); cur.getAnimations().forEach(a=>a.cancel()); };
-        setTimeout(()=>{
-          nxt.classList.add('is-current');
-          const a = nxt.animate([{ clipPath: HIDE, transform:'translateX(-10px)' }, { clipPath: SHOW, transform:'none' }], { duration: 1150, easing: 'cubic-bezier(.65,0,.35,1)' });
-          a.onfinish = schedule;
-        }, 350);
-      }
+    const el = rot.querySelector('.hero-rot-word');
+    if(!el || words.length < 2 || reduceMotion) return;
+    const caret = document.createElement('span');
+    caret.className = 'hero-caret'; caret.setAttribute('aria-hidden', 'true');
+    rot.appendChild(caret);
+    const HOLD = 2200, DEL = 55, TYPE = 95, GAP = 260;
+    let i = 0, timer = null, visible = true, running = false, step = null;
+    const wait = (fn, ms)=>{ clearTimeout(timer); step = fn; timer = setTimeout(()=>{ if(visible && !document.hidden){ step = null; fn(); } else { running = false; } }, ms); };
+    function erase(){
+      const t = el.textContent;
+      rot.classList.add('is-typing');
+      if(t.length){ el.textContent = t.slice(0, -1); wait(erase, DEL); }
+      else { i = (i + 1) % words.length; wait(type, GAP); }
     }
-    function schedule(){ clearTimeout(timer); if(visible && !document.hidden) timer = setTimeout(swap, HOLD); else running = false; }
-    function resume(){ if(!running && visible && !document.hidden){ running = true; schedule(); } }
+    function type(){
+      const target = words[i], t = el.textContent;
+      if(t.length < target.length){ el.textContent = target.slice(0, t.length + 1); wait(type, TYPE); }
+      else { rot.classList.remove('is-typing'); wait(erase, HOLD); }
+    }
+    function resume(){
+      if(running || !visible || document.hidden) return;
+      running = true;
+      const fn = step || erase; wait(fn, step ? 120 : HOLD);
+    }
     if('IntersectionObserver' in window){
       new IntersectionObserver((en)=>{ visible = en[0].isIntersecting; if(visible) resume(); }, { threshold: .2 }).observe(rot);
     }
     document.addEventListener('visibilitychange', resume);
-    function begin(){ setTimeout(()=>{ running = true; schedule(); }, 1400); }
+    function begin(){ setTimeout(()=>{ running = true; wait(erase, HOLD); }, 1000); }
     if(window.__heroGo) begin(); else document.addEventListener('hero:go', begin, { once:true });
   })();
 
