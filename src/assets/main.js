@@ -333,9 +333,41 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     // on phones the close button is the morphing hamburger in the header
     const firstLink = sideMenu.querySelector('.side-menu-links a');
     setTimeout(()=>(menuClose.offsetParent ? menuClose : (firstLink || menuBtn)).focus({preventScroll:true}), 30);
+    menuIn();
+  }
+  // Desktop side panel, GSAP: the panel opens from the right edge (clip
+  // reveal), then the brand row, big links (staggered rise) and footer
+  // links follow; closing clips it back to the edge. Phones keep their own
+  // full-screen menu; without GSAP or with reduced motion, the CSS slide.
+  const menuDesktop = window.matchMedia('(min-width: 901px)');
+  const useMenuGsap = ()=> !!window.gsap && !reduceMotion && menuDesktop.matches;
+  if(window.gsap) document.documentElement.classList.add('gsap-menu');
+  let menuClosing = null;
+  function menuIn(){
+    if(!useMenuGsap()) return;
+    const g = window.gsap;
+    if(menuClosing){ menuClosing.kill(); menuClosing = null; }
+    const links = sideMenu.querySelectorAll('.side-menu-links a');
+    g.timeline({ defaults:{ overwrite:'auto' } })
+      .fromTo(sideMenu, { clipPath:'inset(0 0 0 100%)' }, { clipPath:'inset(0 0 0 0%)', duration:.8, ease:'expo.inOut' }, 0)
+      .fromTo(sideMenu.querySelector('.side-menu-top'), { opacity:0, y:-12 }, { opacity:1, y:0, duration:.6, ease:'power3.out' }, .35)
+      .fromTo(links, { yPercent:70, opacity:0 }, { yPercent:0, opacity:1, duration:.9, ease:'expo.out', stagger:.07, clearProps:'transform' }, .32)
+      .fromTo(sideMenu.querySelector('.side-menu-foot'), { opacity:0, y:20 }, { opacity:1, y:0, duration:.7, ease:'power3.out' }, .6);
   }
   function closeSideMenu(){
     const wasOpen = sideMenu.classList.contains('open');
+    if(wasOpen && useMenuGsap() && !menuClosing){
+      // let the panel clip back to the edge first, then finish closing
+      menuOverlay.classList.remove('open');
+      menuClosing = window.gsap.to(sideMenu, { clipPath:'inset(0 0 0 100%)', duration:.55, ease:'power3.inOut', onComplete(){ menuClosing = null; finishClose(true); } });
+      menuBtn.classList.remove('is-open');
+      return;
+    }
+    if(menuClosing) return;
+    finishClose(wasOpen);
+  }
+  function finishClose(wasOpen){
+    sideMenu.style.clipPath = '';
     sideMenu.classList.remove('open'); menuOverlay.classList.remove('open');
     menuBtn.classList.remove('is-open'); document.body.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded','false');

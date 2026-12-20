@@ -2378,3 +2378,10 @@ html.motion .hero--frame.is-in .hero-rotator{opacity:1;transition:opacity .6s ea
 
 /* "6+ years" stat uses the heading font (Massontic) like every other header */
 .stats .num-big,.stats-figure .num-big{font-family:var(--font-display);font-weight:800;letter-spacing:-.035em}
+
+/* Desktop side panel driven by GSAP (main.js adds html.gsap-menu): the
+   panel no longer slides via CSS; GSAP clips it in from the right edge */
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+  html.gsap-menu .side-menu{transform:none;transition:none;visibility:hidden;box-shadow:-40px 0 80px rgba(0,0,0,.35)}
+  html.gsap-menu .side-menu.open{visibility:visible}
+}
