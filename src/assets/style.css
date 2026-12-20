@@ -2375,3 +2375,6 @@ html.motion .hero--frame.is-in .hero-rotator{opacity:1;transition:opacity .6s ea
 .hero-rotator.is-typing .hero-caret{animation:none;opacity:1}
 @keyframes heroCaret{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.hero-caret{display:none}}
+
+/* "6+ years" stat uses the heading font (Massontic) like every other header */
+.stats .num-big,.stats-figure .num-big{font-family:var(--font-display);font-weight:800;letter-spacing:-.035em}
