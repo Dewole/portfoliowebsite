@@ -2387,15 +2387,27 @@ html.motion .hero--frame.is-in .hero-rotator{opacity:1;transition:opacity .6s ea
 }
 
 /* =====================================================================
-   CARD GROW TRANSITION — the clicked card's image grows to fill the screen
-   (main.js), then the next page fades up.
+   CARD → PAGE TRANSITION — the clicked card's image morphs straight into
+   the case-study / product banner on the next page while everything else
+   cross-fades (cross-document View Transitions: Chrome, Edge, Safari 18.2+).
+   Other browsers get a soft fade-up of the new page.
    ===================================================================== */
-.grow-veil{position:fixed;inset:0;z-index:9998;background:var(--bg,#0b0c10);opacity:0;pointer-events:none}
-.grow-card{position:fixed;z-index:9999;overflow:hidden;pointer-events:none;will-change:left,top,width,height}
-.grow-card img{width:100%;height:100%;object-fit:cover;display:block}
-html.is-growing{cursor:progress}
-html.is-growing body{overflow:hidden}
-@keyframes growPageIn{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
-html.from-grow #main{animation:growPageIn .7s cubic-bezier(.22,1,.36,1) backwards}
-html.from-grow header.nav{animation:growPageIn .5s ease-out backwards}
-@media (prefers-reduced-motion:reduce){html.from-grow #main,html.from-grow header.nav{animation:none}}
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
+html.from-card .cs-hero-img{view-transition-name:card-media}
+header.nav{view-transition-name:site-nav}
+::view-transition-group(*){animation-duration:.75s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:ease}
+::view-transition-group(card-media){animation-duration:.85s;animation-timing-function:cubic-bezier(.76,0,.24,1);border-radius:var(--radius,18px);overflow:hidden}
+/* keep the picture's proportions while the frame changes shape (3:2 card → 16:9 banner) */
+::view-transition-image-pair(card-media){overflow:hidden;border-radius:inherit}
+::view-transition-old(card-media),::view-transition-new(card-media){height:100%;width:100%;object-fit:cover;animation-duration:.85s;animation-timing-function:cubic-bezier(.76,0,.24,1)}
+::view-transition-old(card-media){animation-name:-ua-view-transition-fade-out}
+::view-transition-new(card-media){animation-name:-ua-view-transition-fade-in}
+/* arriving from a card: the banner is already in place, so skip its own reveal */
+html.from-card .cs-hero-img.mreveal{clip-path:none;scale:1;transition:none}
+/* fallback for browsers without page transitions */
+@keyframes cardPageIn{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+html.from-card:not(.vt) #main{animation:cardPageIn .6s cubic-bezier(.22,1,.36,1) backwards}
+@media (prefers-reduced-motion:reduce){html.from-card #main{animation:none}}
