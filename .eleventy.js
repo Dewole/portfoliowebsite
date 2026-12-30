@@ -56,6 +56,13 @@ module.exports = function (eleventyConfig) {
 
   // "Let's make something memorable." style: the heading's last word gets
   // the script font (wrapped in <em>). Escapes the text first.
+  // Card → page transition: the picture the destination banner will show,
+  // so the card can preload it. Empty for video / Lottie banners.
+  eleventyConfig.addFilter("heroSrc", (item) => {
+    if (!item || item.heroAttachment) return "";
+    return item.heroImage || item.coverImage || "";
+  });
+
   eleventyConfig.addFilter("lastWordScript", (text) => {
     const esc = String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").trim();
     const i = esc.lastIndexOf(" ");

@@ -20,9 +20,9 @@ permalink: "/pl/portfolio/{{ cs.slug }}/"
     {% elif cs.heroAttachment and cs.heroAttachment.mimeType == 'application/json' %}
     <div class="cs-hero-img"><div class="cs-hero-lottie" data-lottie-inline{% if cs.heroAttachment.jsonUrl %} data-lottie-url="{{ cs.heroAttachment.jsonUrl }}"{% endif %}>{% if cs.heroAttachment.jsonDataSafe and not cs.heroAttachment.jsonUrl %}<script type="application/json">{{ cs.heroAttachment.jsonDataSafe | safe }}</script>{% endif %}</div></div>
     {% elif cs.heroImage %}
-    <div class="cs-hero-img"><img {% if cs.heroPosition %}style="object-position:{{ cs.heroPosition }}" {% endif %}src="{{ cs.heroImage }}" alt="{{ cs.title }}" fetchpriority="high"></div>
+    <div class="cs-hero-img"><img {% if cs.heroPosition %}style="object-position:{{ cs.heroPosition }}" {% endif %}src="{{ cs.heroImage }}" alt="{{ cs.title }}" fetchpriority="high" decoding="sync"></div>
     {% elif cs.coverImage %}
-    <div class="cs-hero-img"><img {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" fetchpriority="high"></div>
+    <div class="cs-hero-img"><img {% if cs.coverPosition %}style="object-position:{{ cs.coverPosition }}" {% endif %}src="{{ cs.coverImage }}" alt="{{ cs.title }}" fetchpriority="high" decoding="sync"></div>
     {% else %}
     <div class="cs-hero-thumb"></div>
     {% endif %}
@@ -152,7 +152,7 @@ permalink: "/pl/portfolio/{{ cs.slug }}/"
       </div>
       <div class="case-grid wide related-grid" tabindex="0" role="region" aria-label="Przewijana lista — użyj strzałek">
         {% for r in related %}
-        <a class="case-card reveal" href="/pl/portfolio/{{ r.slug }}/">
+        <a class="case-card reveal" href="/pl/portfolio/{{ r.slug }}/"{% set _hs = r | heroSrc %}{% if _hs %} data-hero="{{ _hs }}"{% endif %}>
           {% if r.coverImage %}<img class="case-thumb" {% if r.coverPosition %}style="object-position:{{ r.coverPosition }}" {% endif %}src="{{ r.coverImage }}" alt="{{ r.title }}" loading="lazy">{% else %}<div class="case-thumb"></div>{% endif %}
           <div class="case-body">
             <span class="case-tag">{{ r.tag }}</span>

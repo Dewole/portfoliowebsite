@@ -20,9 +20,9 @@ permalink: "/pl/products/{{ p.slug }}/"
     {% elif p.heroAttachment and p.heroAttachment.mimeType == 'application/json' %}
     <div class="cs-hero-img"><div class="cs-hero-lottie" data-lottie-inline{% if p.heroAttachment.jsonUrl %} data-lottie-url="{{ p.heroAttachment.jsonUrl }}"{% endif %}>{% if p.heroAttachment.jsonDataSafe and not p.heroAttachment.jsonUrl %}<script type="application/json">{{ p.heroAttachment.jsonDataSafe | safe }}</script>{% endif %}</div></div>
     {% elif p.heroImage %}
-    <div class="cs-hero-img"><img {% if p.heroPosition %}style="object-position:{{ p.heroPosition }}" {% endif %}src="{{ p.heroImage }}" alt="{{ p.name }}" fetchpriority="high"></div>
+    <div class="cs-hero-img"><img {% if p.heroPosition %}style="object-position:{{ p.heroPosition }}" {% endif %}src="{{ p.heroImage }}" alt="{{ p.name }}" fetchpriority="high" decoding="sync"></div>
     {% elif p.coverImage %}
-    <div class="cs-hero-img"><img {% if p.coverPosition %}style="object-position:{{ p.coverPosition }}" {% endif %}src="{{ p.coverImage }}" alt="{{ p.name }}" fetchpriority="high"></div>
+    <div class="cs-hero-img"><img {% if p.coverPosition %}style="object-position:{{ p.coverPosition }}" {% endif %}src="{{ p.coverImage }}" alt="{{ p.name }}" fetchpriority="high" decoding="sync"></div>
     {% else %}
     <div class="cs-hero-thumb"></div>
     {% endif %}
@@ -151,7 +151,7 @@ permalink: "/pl/products/{{ p.slug }}/"
       </div>
       <div class="prod-grid wide related-grid" tabindex="0" role="region" aria-label="Przewijana lista — użyj strzałek">
         {% for r in related %}
-        <a class="prod-card reveal" href="/pl/products/{{ r.slug }}/">
+        <a class="prod-card reveal" href="/pl/products/{{ r.slug }}/"{% set _hs = r | heroSrc %}{% if _hs %} data-hero="{{ _hs }}"{% endif %}>
           {% if r.coverImage %}<img class="prod-thumb" {% if r.coverPosition %}style="object-position:{{ r.coverPosition }}" {% endif %}src="{{ r.coverImage }}" alt="{{ r.name }}" loading="lazy">{% else %}<div class="prod-thumb"></div>{% endif %}
           <div class="prod-head"><h3>{{ r.name }}</h3></div>
           <p>{{ r.description }}</p>

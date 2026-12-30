@@ -21,7 +21,7 @@ layout: base.njk
 
     <div class="projects" id="productsGrid">
       {% for p in products %}
-      <a class="project filter-card" href="/products/{{ p.slug }}/" data-project data-category="{{ p.category }}">
+      <a class="project filter-card" href="/products/{{ p.slug }}/"{% set _hs = p | heroSrc %}{% if _hs %} data-hero="{{ _hs }}"{% endif %} data-project data-category="{{ p.category }}">
         <span class="project-media" data-media>{% if p.coverImage %}<img src="{{ p.coverImage }}" {% if p.coverPosition %}style="object-position:{{ p.coverPosition }}" {% endif %}alt="{{ p.name }}" loading="lazy">{% endif %}</span>
         <span class="project-meta">
           <h2 class="project-title">{{ p.name }}</h2>

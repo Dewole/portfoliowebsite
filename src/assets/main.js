@@ -1707,31 +1707,64 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
   });
 })();
 
-// ---- CARD → PAGE TRANSITION — marks the clicked card's image so the
-// browser morphs it into the banner of the page it opens (see style.css).
-// Only one element may carry the name at a time, so earlier marks are
-// cleared first. ----
+// ---- CARD → PAGE TRANSITION — the clicked card's image morphs into the
+// banner of the page it opens and its title glides into the headline (see
+// style.css). The banner picture is preloaded while the pointer is on the
+// card; on click we wait for it (at most ~0.6s) so the morph lands on a real
+// image instead of an empty frame. Only one element may carry each name at a
+// time, so earlier marks are cleared first. ----
 (function(){
-  if(reduceMotion) return;
+  if(reduceMotion || !window.CSSViewTransitionRule) return;
   const CARD = 'a[data-project], a.case-card, a.prod-card, a.project';
-  const NAME = 'card-media';
   const mediaOf = a => a.querySelector('[data-media]') || a.querySelector('.case-thumb, .prod-thumb');
+  const titleOf = a => a.querySelector('.project-title, .case-body h3, .prod-head h3, h3');
+  const cache = new Map();   // banner url -> Promise (resolves when decoded)
+
+  function preload(a){
+    const url = a && a.dataset.hero;
+    if(!url) return Promise.resolve();
+    if(!cache.has(url)){
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = url;
+      cache.set(url, (im.decode ? im.decode() : new Promise(r=>{ im.onload = im.onerror = r; })).catch(()=>{}));
+    }
+    return cache.get(url);
+  }
+  const near = e => { const a = e.target.closest && e.target.closest(CARD); if(a) preload(a); };
+  document.addEventListener('pointerover', near, { passive:true });
+  document.addEventListener('pointerdown', near, { passive:true });
+  document.addEventListener('focusin', near);
+  // cards already on screen: warm their banners when the browser is idle
+  const idle = window.requestIdleCallback || (fn=>setTimeout(fn, 1500));
+  idle(()=>{ document.querySelectorAll(CARD).forEach(a=>{ const r = a.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight) preload(a); }); });
+
   function clearMarks(){
     document.querySelectorAll('[data-vt-mark]').forEach(n=>{ n.style.viewTransitionName = ''; n.removeAttribute('data-vt-mark'); });
   }
+  function mark(el, name){ if(el){ el.style.viewTransitionName = name; el.setAttribute('data-vt-mark', ''); } }
+
+  let pending = false;
   document.addEventListener('click', e=>{
     const a = e.target.closest && e.target.closest(CARD);
     if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if(a.target && a.target !== '_self') return;
     const url = new URL(a.href, location.href);
     if(url.origin !== location.origin || url.pathname === location.pathname) return;
-    const m = mediaOf(a); if(!m) return;
+    e.preventDefault();
+    if(pending) return;
+    pending = true;
     clearMarks();
-    // this page's own banner must not compete for the name
+    // this page's own banner / headline must not compete for the names
     document.documentElement.classList.remove('from-card');
-    m.style.viewTransitionName = NAME; m.setAttribute('data-vt-mark', '');
+    mark(mediaOf(a), 'card-media');
+    mark(titleOf(a), 'card-title');
     try{ sessionStorage.setItem('dw-card', '1'); }catch(_){}
+    let gone = false;
+    const go = ()=>{ if(gone) return; gone = true; pending = false; location.href = a.href; };
+    preload(a).then(go);
+    setTimeout(go, 600);   // never hold the click longer than this
   });
   // back to a page restored from cache: drop stale marks after the transition
-  window.addEventListener('pageshow', e=>{ if(e.persisted) setTimeout(clearMarks, 1000); });
+  window.addEventListener('pageshow', e=>{ if(e.persisted){ pending = false; setTimeout(clearMarks, 1000); } });
 })();
