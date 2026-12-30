@@ -2418,3 +2418,9 @@ html.from-card .cs-hero-img.mreveal{clip-path:none;scale:1;transition:none}
 @keyframes cardPageIn{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
 html.from-card:not(.vt) #main{animation:cardPageIn .6s cubic-bezier(.22,1,.36,1) backwards}
 @media (prefers-reduced-motion:reduce){html.from-card #main{animation:none}}
+
+/* CTA arrows: on hover the ↗ arrow (45°) turns to → (90°) instead of sliding */
+.btn > .btn-icon svg,.nav-cta-ic svg{transition:transform .4s cubic-bezier(.22,1,.36,1),rotate .4s cubic-bezier(.22,1,.36,1)}
+.btn:hover > .btn-icon:not(.btn-icon-ul):not(.btn-icon-down):not(.btn-icon-pop) svg,
+.btn:focus-visible > .btn-icon:not(.btn-icon-ul):not(.btn-icon-down):not(.btn-icon-pop) svg,
+.nav-cta:hover .nav-cta-ic svg,.nav-cta:focus-visible .nav-cta-ic svg{transform:none;rotate:45deg}
