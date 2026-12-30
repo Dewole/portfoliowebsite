@@ -2041,7 +2041,7 @@ html.motion .mreveal{clip-path:inset(14% 8% 14% 8% round var(--radius,18px));sca
 html.motion .mreveal.in{clip-path:inset(0 0 0 0 round var(--radius,18px));scale:1}
 html.motion .mreveal.mreveal-done{clip-path:none}
 .cs-hero-img.has-parallax{overflow:hidden;border-radius:var(--radius)}
-.cs-hero-img.has-parallax > img,.cs-hero-img.has-parallax > video,.cs-hero-img.has-parallax > .cs-hero-lottie{scale:1.12;will-change:translate}
+.cs-hero-img.has-parallax > img,.cs-hero-img.has-parallax > video,.cs-hero-img.has-parallax > .cs-hero-lottie{scale:1.06;will-change:translate}
 @media (prefers-reduced-motion:reduce){.hero-fallback span{animation:none}}
 
 /* =====================================================================
@@ -2150,7 +2150,7 @@ html.motion [data-project] [data-media] img{scale:1.42;transition:scale 1.8s cub
 html.motion [data-project] .project-meta,html.motion [data-project] .case-body{opacity:0;translate:0 18px;
   transition:opacity .8s cubic-bezier(.22,1,.36,1) .45s,translate .8s cubic-bezier(.22,1,.36,1) .45s}
 html.motion [data-project].is-revealed [data-media]{clip-path:inset(0 0 0 0 round var(--radius))}
-html.motion [data-project].is-revealed [data-media] img{scale:1.14}
+html.motion [data-project].is-revealed [data-media] img{scale:1.06}
 html.motion [data-project].is-revealed .project-meta,html.motion [data-project].is-revealed .case-body{opacity:1;translate:0 0}
 html.motion [data-project].is-settled [data-media]{clip-path:none}
 

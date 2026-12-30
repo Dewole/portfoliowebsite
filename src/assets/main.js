@@ -454,7 +454,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
 
   // ---- PROJECT CARDS — Tunchiii-style entrance: as a card scrolls in, its
   // image frame opens out of an inset, the image settles from a zoom
-  // (1.42 → 1.14), the title/category follow; afterwards the image drifts
+  // (1.42 → 1.06), the title/category follow; afterwards the image drifts
   // gently with scroll (parallax inside the frame). Portfolio + Products
   // (homepage sections and listing pages). ----
   (function(){
@@ -476,7 +476,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     }, { rootMargin: '0px 0px -14% 0px' });
     cards.forEach(c=>io.observe(c));
 
-    // parallax: image moves -5% → +5% while its frame crosses the screen
+    // parallax: image moves -2.5% → +2.5% while its frame crosses the screen
     const imgs = cards.map(c=>{ const m = c.querySelector('[data-media]'); return m && { m, img: m.querySelector('img') }; }).filter(x=>x && x.img);
     let t = false;
     function upd(){
@@ -486,7 +486,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
         const r = m.getBoundingClientRect();
         if(r.bottom < -100 || r.top > vh + 100) return;
         const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-        img.style.translate = '0 ' + ((p - .5) * 10).toFixed(2) + '%';
+        img.style.translate = '0 ' + ((p - .5) * 5).toFixed(2) + '%';
       });
     }
     window.addEventListener('scroll', ()=>{ if(!t){ t = true; requestAnimationFrame(upd); } }, { passive:true });
@@ -530,7 +530,7 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
         const r = cover.getBoundingClientRect();
         const vh = window.innerHeight;
         const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-        coverMedia.style.translate = '0 ' + ((p - .5) * 10).toFixed(2) + '%';
+        coverMedia.style.translate = '0 ' + ((p - .5) * 5).toFixed(2) + '%';
       };
       window.addEventListener('scroll', ()=>{ if(!t){ t = true; requestAnimationFrame(upd); } }, { passive:true });
       upd();
