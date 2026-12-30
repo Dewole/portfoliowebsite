@@ -1706,3 +1706,85 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     row.addEventListener('click', (e)=>{ if(moved){ e.preventDefault(); moved = false; } }, true);
   });
 })();
+
+// ---- CARD GROW TRANSITION — clicking a project / product card grows its
+// image out of the card to fill the screen, then opens the page. The next
+// page fades up (html.from-grow, set by the head script). Skipped for
+// reduced motion, modifier clicks, new tabs and external links. ----
+(function(){
+  if(reduceMotion || !document.documentElement.classList.contains('motion')) return;
+  const CARD = 'a[data-project], a.case-card, a.prod-card, a.project';
+  let busy = false;
+
+  function mediaOf(a){ return a.querySelector('[data-media]') || a.querySelector('.case-thumb, .prod-thumb'); }
+  function usable(a, e){
+    if(!a || busy) return false;
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if(a.target && a.target !== '_self') return false;
+    if(a.hasAttribute('download')) return false;
+    const url = new URL(a.href, location.href);
+    if(url.origin !== location.origin) return false;
+    if(url.pathname === location.pathname && url.hash) return false;
+    return !!mediaOf(a);
+  }
+
+  // warm the next page while the pointer is on the card
+  const fetched = new Set();
+  function prefetch(a){
+    const href = a && a.href; if(!href || fetched.has(href)) return; fetched.add(href);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l);
+  }
+  document.addEventListener('pointerover', e=>{ const a = e.target.closest && e.target.closest(CARD); if(a) prefetch(a); }, { passive:true });
+  document.addEventListener('focusin', e=>{ const a = e.target.closest && e.target.closest(CARD); if(a) prefetch(a); });
+
+  function cleanup(){
+    document.querySelectorAll('.grow-veil, .grow-card').forEach(n=>n.remove());
+    document.documentElement.classList.remove('is-growing');
+    busy = false;
+  }
+  // coming back with the browser's Back button (page restored from cache)
+  window.addEventListener('pageshow', e=>{ if(e.persisted) cleanup(); });
+
+  document.addEventListener('click', e=>{
+    const a = e.target.closest && e.target.closest(CARD);
+    if(!usable(a, e)) return;
+    e.preventDefault();
+    busy = true;
+    const href = a.href;
+    const media = mediaOf(a);
+    const r = media.getBoundingClientRect();
+    const img = media.tagName === 'IMG' ? media : media.querySelector('img');
+    const cs = getComputedStyle(media);
+    const radius = parseFloat(cs.borderTopLeftRadius) || 16;
+
+    const veil = document.createElement('div');
+    veil.className = 'grow-veil';
+    const card = document.createElement('div');
+    card.className = 'grow-card';
+    card.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${radius}px;background:${cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : 'var(--dark-card,#13151b)'}`;
+    if(img && img.currentSrc){
+      const c = new Image();
+      c.src = img.currentSrc; c.alt = '';
+      c.style.objectPosition = getComputedStyle(img).objectPosition;
+      card.appendChild(c);
+    }
+    document.body.append(veil, card);
+    document.documentElement.classList.add('is-growing');
+    try{ sessionStorage.setItem('dw-grow', '1'); }catch(_){}
+
+    const ease = 'cubic-bezier(.76,0,.24,1)';
+    const dur = 850;
+    veil.animate([{ opacity:0 }, { opacity:1 }], { duration: dur * .7, easing:'ease-out', fill:'forwards' });
+    const anim = card.animate([
+      { left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', borderRadius:radius+'px' },
+      { left:'0px', top:'0px', width:innerWidth+'px', height:innerHeight+'px', borderRadius:'0px' }
+    ], { duration: dur, easing: ease, fill:'forwards' });
+    const img2 = card.querySelector('img');
+    if(img2) img2.animate([{ scale:1.06 }, { scale:1 }], { duration: dur, easing: ease, fill:'forwards' });
+
+    let gone = false;
+    const go = ()=>{ if(gone) return; gone = true; location.href = href; };
+    anim.finished.then(go, go);
+    setTimeout(go, dur + 400);   // safety net
+  });
+})();

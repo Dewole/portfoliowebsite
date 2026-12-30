@@ -2385,3 +2385,17 @@ html.motion .hero--frame.is-in .hero-rotator{opacity:1;transition:opacity .6s ea
   html.gsap-menu .side-menu{transform:none;transition:none;visibility:hidden;box-shadow:-40px 0 80px rgba(0,0,0,.35)}
   html.gsap-menu .side-menu.open{visibility:visible}
 }
+
+/* =====================================================================
+   CARD GROW TRANSITION — the clicked card's image grows to fill the screen
+   (main.js), then the next page fades up.
+   ===================================================================== */
+.grow-veil{position:fixed;inset:0;z-index:9998;background:var(--bg,#0b0c10);opacity:0;pointer-events:none}
+.grow-card{position:fixed;z-index:9999;overflow:hidden;pointer-events:none;will-change:left,top,width,height}
+.grow-card img{width:100%;height:100%;object-fit:cover;display:block}
+html.is-growing{cursor:progress}
+html.is-growing body{overflow:hidden}
+@keyframes growPageIn{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+html.from-grow #main{animation:growPageIn .7s cubic-bezier(.22,1,.36,1) backwards}
+html.from-grow header.nav{animation:growPageIn .5s ease-out backwards}
+@media (prefers-reduced-motion:reduce){html.from-grow #main,html.from-grow header.nav{animation:none}}
