@@ -1724,9 +1724,18 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     const url = a && a.dataset.hero;
     if(!url) return Promise.resolve();
     if(!cache.has(url)){
+      // ask for exactly the file the banner will load: the build turns Sanity
+      // images into a srcset (lib/images.js), so mirror its widths and sizes
       const im = new Image();
       im.decoding = 'async';
-      im.src = url;
+      if(/^https:\/\/cdn\.sanity\.io\/images\//.test(url) && !/[?&]w=\d/.test(url)){
+        const j = url.includes('?') ? '&' : '?';
+        im.sizes = '(max-width: 1280px) 92vw, 1240px';
+        im.srcset = [400, 700, 1000, 1400, 2000].map(w=>url + j + 'w=' + w + '&auto=format&q=80 ' + w + 'w').join(', ');
+        im.src = url + j + 'w=1000&auto=format&q=80';
+      } else {
+        im.src = url;
+      }
       cache.set(url, (im.decode ? im.decode() : new Promise(r=>{ im.onload = im.onerror = r; })).catch(()=>{}));
     }
     return cache.get(url);
@@ -1759,11 +1768,18 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
     document.documentElement.classList.remove('from-card');
     mark(mediaOf(a), 'card-media');
     mark(titleOf(a), 'card-title');
-    try{ sessionStorage.setItem('dw-card', '1'); }catch(_){}
+    try{
+      sessionStorage.setItem('dw-card', '1');
+      const ci = (mediaOf(a)||a).tagName === 'IMG' ? mediaOf(a) : (mediaOf(a)||a).querySelector('img');
+      if(ci && ci.complete && ci.naturalWidth){
+        sessionStorage.setItem('dw-card-img', ci.currentSrc || ci.src);
+        sessionStorage.setItem('dw-card-pos', getComputedStyle(ci).objectPosition);
+      } else { sessionStorage.removeItem('dw-card-img'); }
+    }catch(_){}
     let gone = false;
     const go = ()=>{ if(gone) return; gone = true; pending = false; location.href = a.href; };
     preload(a).then(go);
-    setTimeout(go, 600);   // never hold the click longer than this
+    setTimeout(go, 350);   // never hold the click long — the card picture stands in meanwhile
   });
   // back to a page restored from cache: drop stale marks after the transition
   window.addEventListener('pageshow', e=>{ if(e.persisted){ pending = false; setTimeout(clearMarks, 1000); } });

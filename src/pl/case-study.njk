@@ -26,6 +26,12 @@ permalink: "/pl/portfolio/{{ cs.slug }}/"
     {% else %}
     <div class="cs-hero-thumb"></div>
     {% endif %}
+    <script>/* card → page transition: until the banner picture has loaded, show the
+       clicked card's picture (already in the browser) so the morph lands on an image */
+    (function(){try{var s=sessionStorage.getItem('dw-card-img'),pos=sessionStorage.getItem('dw-card-pos')||'50% 50%';sessionStorage.removeItem('dw-card-img');sessionStorage.removeItem('dw-card-pos');
+    var h=document.querySelector('.cs-hero-img'),i=h&&h.querySelector(':scope > img');if(!s||!i||(i.complete&&i.naturalWidth))return;
+    h.style.background='url("'+s.replace(/"/g,'%22')+'") '+pos+'/cover no-repeat';i.style.opacity='0';
+    var show=function(){i.style.transition='opacity .6s ease';i.style.opacity='1';};i.addEventListener('load',show,{once:true});i.addEventListener('error',show,{once:true});}catch(e){}})();</script>
     <div class="cs-author">
       <div>
         <b>Rola</b>
