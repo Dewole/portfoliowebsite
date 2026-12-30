@@ -1,11 +1,10 @@
-{#- Intro loader (once per browser session) — "logo draw & tile wave".
+{#- Intro loader (once per browser session) — "logo draw & swipe up".
     The inline <head> script adds html.show-intro before first paint; the
-    script below builds a grid of dark tiles, draws the "de — wole" logo in
-    white outline and fills it, then the tiles shrink away in a diagonal
-    wave from the bottom-left, and the homepage hero plays its entrance.
+    script below draws the "de — wole" logo in white outline and fills it,
+    then the black screen swipes up off the page in one smooth move and the
+    homepage hero plays its entrance underneath.
     Click / any key skips. Reduced motion: never shown. -#}
 <div class="intro" aria-hidden="true">
-  <div class="intro-tiles"></div>
   <div class="intro-inner">
     <svg class="intro-logo" viewBox="18 28 84 64" fill="currentColor" focusable="false">
       <g><path class="il il-top" style="--i:0" d="M30.4499 58.0428C25.1854 58.0428 21.2279 53.9037 21.2279 48.857C21.2279 43.665 25.1491 39.6349 30.341 39.6349C33.3182 39.6349 35.9324 41.1598 37.421 43.4109L37.4573 31.9377H39.7083V48.857C39.7083 54.0126 35.6419 58.0428 30.4499 58.0428ZM30.4499 55.9006C34.3711 55.9006 37.4573 52.7056 37.4573 48.857C37.4573 45.0084 34.3711 41.777 30.4499 41.777C26.565 41.777 23.4789 45.0084 23.4789 48.857C23.4789 52.7056 26.565 55.9006 30.4499 55.9006Z"/></g>
@@ -29,16 +28,8 @@
   }
   try { sessionStorage.setItem('dw-intro', '1'); } catch(e){}
   var intro = document.querySelector('.intro');
-  var grid = intro.querySelector('.intro-tiles');
   var logo = intro.querySelector('.intro-logo');
   var letters = intro.querySelectorAll('.il');
-  var portrait = window.innerHeight > window.innerWidth;
-  var cols = portrait ? 4 : 8, rows = portrait ? 8 : 5;
-  grid.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
-  grid.style.gridTemplateRows = 'repeat(' + rows + ',1fr)';
-  var html = ''; for(var k = 0; k < cols * rows; k++) html += '<span></span>';
-  grid.innerHTML = html;
-  intro.classList.add('has-tiles');
   intro.style.animation = 'none'; // cancel the CSS failsafe
   var anims = [], speed = 1, t0 = performance.now();
   var EASE = 'cubic-bezier(.65,0,.35,1)';
@@ -51,16 +42,11 @@
     A(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 1100, delay: 90 * i, easing: EASE });
     A(p, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 450, delay: 750 + 90 * i, easing: 'ease-out' });
   });
-  A(logo, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 400, delay: 1900, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
-  // 2. tiles shrink away in a diagonal wave from the bottom-left corner
-  var last, lastDelay = -1;
-  Array.prototype.forEach.call(grid.children, function(t, i){
-    var c = i % cols, r = Math.floor(i / cols);
-    var delay = 2100 + (c + (rows - 1 - r)) * 55;
-    var a = A(t, [{ transform: 'scale(1)', borderRadius: '0' }, { transform: 'scale(0)', borderRadius: '40%' }], { duration: 700, delay: delay, easing: EASE, fill: 'forwards' });
-    if(delay > lastDelay){ lastDelay = delay; last = a; }
-  });
-  var heroTimer = setTimeout(heroGo, 2250);
+  // 2. the logo lifts and fades while the black screen swipes up and away
+  A(logo, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-8vh)' }], { duration: 700, delay: 1900, easing: 'cubic-bezier(.55,0,.45,1)', fill: 'forwards' });
+  var SWIPE_AT = 2000;
+  var last = A(intro, [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 1050, delay: SWIPE_AT, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' });
+  var heroTimer = setTimeout(heroGo, SWIPE_AT + 250);
   last.finished.then(function(){
     d.classList.add('intro-done'); d.classList.remove('show-intro');
     clearTimeout(heroTimer); heroGo();
@@ -69,7 +55,7 @@
     if(speed !== 1) return;
     var el = performance.now() - t0; speed = 4;
     anims.forEach(function(a){ a.playbackRate = 4; });
-    clearTimeout(heroTimer); heroTimer = setTimeout(heroGo, Math.max(0, (2250 - el) / 4));
+    clearTimeout(heroTimer); heroTimer = setTimeout(heroGo, Math.max(0, (SWIPE_AT + 250 - el) / 4));
   }
   intro.addEventListener('pointerdown', skip);
   window.addEventListener('keydown', skip, { once: true });

@@ -1965,9 +1965,7 @@ html.show-intro .intro{position:fixed;inset:0;z-index:3000;display:block;color:#
 html.intro-done .intro{display:none}
 @keyframes intro-failsafe{to{visibility:hidden;opacity:0}}
 html.show-intro .intro{background:var(--dark,#0a0b10)}
-html.show-intro .intro.has-tiles{background:none}
-.intro-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr)}
-.intro-tiles span{background:var(--dark,#0a0b10);margin:-.5px}
+html.show-intro .intro{will-change:transform}
 .intro-inner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .intro-logo{width:clamp(110px,13vw,190px);height:auto;overflow:visible}
 .intro-logo .il{fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:.4;stroke-linejoin:round}
